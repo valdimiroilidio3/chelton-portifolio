@@ -164,6 +164,14 @@ os scripts `.mjs` são verificados com `node --check`). Testes automatizados pr�
   pelo que não há favicons desatualizados em cache; não existe service worker.
 - O deploy de produção só acontece após merge em `main` (não feito — requer autorização).
 
+**Verificação na Vercel (branch `arena/ee33e418-chelton-portifolio`, PR #1):** deploy de preview
+`dpl_2oBbNvzaFVE6Dx3mqDLcA9CrJigi` → estado **READY**; o log mostra `npm run build` →
+`vite v7.3.8` → `✓ built in 85ms` → `Deployment completed`
+(`https://cheltonmahoze-portfolio-kuc21r6i5-orbita-projetos.vercel.app`). O deploy anterior de
+`main` (repositório vazio) tinha falhado com `Command "vite build" exited with 127`.
+O preview está protegido por SSO da equipa, pelo que o conteúdo servido **não foi verificado
+por HTTP a partir do agente** — a verificação HTTP/MIME foi feita sobre o mesmo `dist/` em local.
+
 ## 8. Como testar
 
 **iPhone / iPad (Safari)** 1) Abrir o site em HTTPS. 2) Partilhar → *Adicionar ao ecrã inicial*.
