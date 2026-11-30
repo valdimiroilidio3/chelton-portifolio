@@ -1,18 +1,36 @@
 {
   "name": "chelton-portifolio",
   "private": true,
-  "version": "0.1.0",
-  "description": "Chelton Mahoze — UI/UX Designer · portfólio",
+  "version": "0.2.0",
+  "description": "Chelton Mahoze — UI/UX Designer · portfólio (React + Vite + Tailwind, CMS embutido)",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "icons": "node scripts/generate-icons.mjs",
     "test": "node scripts/validate-icons.mjs"
   },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "lenis": "^1.3.26",
+    "lucide-react": "^1.46.0",
+    "motion": "^13.3.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "react-router-dom": "^7.18.4",
+    "tailwind-merge": "3.4.0"
+  },
   "devDependencies": {
+    "@tailwindcss/vite": "4.1.17",
+    "@types/node": "22.19.17",
+    "@types/react": "19.2.7",
+    "@types/react-dom": "19.2.7",
+    "@vitejs/plugin-react": "5.1.1",
     "sharp": "^0.35.6",
+    "tailwindcss": "4.1.17",
+    "typescript": "5.9.3",
     "vite": "^7.3.1"
   }
 }
