@@ -1,0 +1,340 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { defaultContent } from "./defaults";
+import { loadJson, saveJson, sha256, uid } from "./storage";
+import type {
+  AnalyticsEvent,
+  CmsProject,
+  Content,
+  EventName,
+  Lead,
+  MediaItem,
+  SiteContent,
+} from "./types";
+
+const KEY = "chelton-cms-v1";
+const SESSION_KEY = "chelton-cms-session";
+
+/* ------------------------------------------------------------------ */
+/* Merge defensivo: conteúdo guardado pode ser de uma versão anterior    */
+/* ------------------------------------------------------------------ */
+function merge(base: Content, saved: Partial<Content> | null): Content {
+  if (!saved) return base;
+  return {
+    ...base,
+    ...saved,
+    site: { ...base.site, ...(saved.site ?? {}) },
+    design: { ...base.design, ...(saved.design ?? {}) },
+    auth: { ...base.auth, ...(saved.auth ?? {}) },
+    projects: saved.projects?.length ? saved.projects : base.projects,
+    services: saved.services ?? base.services,
+    experience: saved.experience ?? base.experience,
+    education: saved.education ?? base.education,
+    seo: saved.seo ?? base.seo,
+    media: saved.media ?? base.media,
+    leads: saved.leads ?? base.leads,
+    events: saved.events ?? base.events,
+    activity: saved.activity ?? base.activity,
+  };
+}
+
+interface Api {
+  content: Content;
+  /** Substitui parte do conteúdo e persiste */
+  update: (patch: Partial<Content>, activity?: string) => void;
+  patchSite: (patch: Partial<SiteContent>, activity?: string) => void;
+  saveProject: (project: CmsProject) => void;
+  deleteProject: (id: string) => void;
+  addLead: (lead: Omit<Lead, "id" | "createdAt" | "stage" | "read" | "notes">) => void;
+  addMedia: (item: MediaItem) => void;
+  removeMedia: (id: string) => void;
+  track: (name: EventName, label?: string, path?: string) => void;
+  resetAll: () => void;
+  exportJson: () => string;
+  importJson: (raw: string) => boolean;
+  /* auth */
+  authed: boolean;
+  hasPassword: boolean;
+  login: (pw: string) => Promise<boolean>;
+  setPassword: (pw: string) => Promise<void>;
+  logout: () => void;
+  /** contador de gravações — usado para feedback de "guardado" */
+  savedAt: number;
+}
+
+const Ctx = createContext<Api | null>(null);
+
+export function ContentProvider({ children }: { children: ReactNode }) {
+  const [content, setContent] = useState<Content>(() =>
+    merge(defaultContent, loadJson<Partial<Content>>(KEY)),
+  );
+  const [authed, setAuthed] = useState(
+    () => sessionStorage.getItem(SESSION_KEY) === "1",
+  );
+  const [savedAt, setSavedAt] = useState(0);
+  const timer = useRef<number | null>(null);
+
+  /* Persistência com debounce — escrever a cada tecla seria desperdício */
+  const persist = useCallback((next: Content) => {
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      saveJson(KEY, next);
+      setSavedAt(Date.now());
+    }, 400);
+  }, []);
+
+  const apply = useCallback(
+    (producer: (c: Content) => Content, activity?: string) => {
+      setContent((prev) => {
+        let next = producer(prev);
+        if (activity) {
+          next = {
+            ...next,
+            activity: [{ id: uid(), at: Date.now(), text: activity }, ...next.activity].slice(0, 40),
+          };
+        }
+        persist(next);
+        return next;
+      });
+    },
+    [persist],
+  );
+
+  const update = useCallback(
+    (patch: Partial<Content>, activity?: string) =>
+      apply((c) => ({ ...c, ...patch }), activity),
+    [apply],
+  );
+
+  const patchSite = useCallback(
+    (patch: Partial<SiteContent>, activity?: string) =>
+      apply((c) => ({ ...c, site: { ...c.site, ...patch } }), activity),
+    [apply],
+  );
+
+  const saveProject = useCallback(
+    (project: CmsProject) =>
+      apply((c) => {
+        const exists = c.projects.some((p) => p.id === project.id);
+        return {
+          ...c,
+          projects: exists
+            ? c.projects.map((p) => (p.id === project.id ? project : p))
+            : [...c.projects, project],
+        };
+      }, `Projeto "${project.title}" guardado`),
+    [apply],
+  );
+
+  const deleteProject = useCallback(
+    (id: string) =>
+      apply(
+        (c) => ({ ...c, projects: c.projects.filter((p) => p.id !== id) }),
+        "Projeto eliminado",
+      ),
+    [apply],
+  );
+
+  const addLead = useCallback<Api["addLead"]>(
+    (lead) =>
+      apply(
+        (c) => ({
+          ...c,
+          leads: [
+            {
+              ...lead,
+              id: uid(),
+              createdAt: Date.now(),
+              stage: "new",
+              read: false,
+              notes: [],
+            },
+            ...c.leads,
+          ],
+        }),
+        `Novo lead de ${lead.name}`,
+      ),
+    [apply],
+  );
+
+  const addMedia = useCallback(
+    (item: MediaItem) => apply((c) => ({ ...c, media: [item, ...c.media] })),
+    [apply],
+  );
+
+  const removeMedia = useCallback(
+    (id: string) => apply((c) => ({ ...c, media: c.media.filter((m) => m.id !== id) })),
+    [apply],
+  );
+
+  /* Analytics — anónimo, local, sem cookies nem pedidos de rede */
+  const track = useCallback(
+    (name: EventName, label?: string, path?: string) => {
+      const ev: AnalyticsEvent = {
+        id: uid(),
+        at: Date.now(),
+        name,
+        path: path ?? window.location.pathname + window.location.hash,
+        label,
+        device: window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop",
+        region: Intl.DateTimeFormat().resolvedOptions().timeZone || "—",
+        referrer: document.referrer ? new URL(document.referrer).hostname : "direto",
+      };
+      apply((c) => ({ ...c, events: [ev, ...c.events].slice(0, 600) }));
+    },
+    [apply],
+  );
+
+  const resetAll = useCallback(() => {
+    localStorage.removeItem(KEY);
+    setContent(defaultContent);
+    setSavedAt(Date.now());
+  }, []);
+
+  const exportJson = useCallback(() => JSON.stringify(content, null, 2), [content]);
+
+  const importJson = useCallback(
+    (raw: string) => {
+      try {
+        const parsed = JSON.parse(raw) as Partial<Content>;
+        const next = merge(defaultContent, parsed);
+        setContent(next);
+        saveJson(KEY, next);
+        setSavedAt(Date.now());
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [],
+  );
+
+  /* Auth */
+  const login = useCallback(
+    async (pw: string) => {
+      const hash = await sha256(pw);
+      if (!content.auth.passwordHash) return false;
+      if (hash === content.auth.passwordHash) {
+        sessionStorage.setItem(SESSION_KEY, "1");
+        setAuthed(true);
+        return true;
+      }
+      return false;
+    },
+    [content.auth.passwordHash],
+  );
+
+  const setPassword = useCallback(
+    async (pw: string) => {
+      const hash = await sha256(pw);
+      apply(
+        (c) => ({ ...c, auth: { passwordHash: hash, updatedAt: Date.now() } }),
+        "Palavra-passe atualizada",
+      );
+      sessionStorage.setItem(SESSION_KEY, "1");
+      setAuthed(true);
+    },
+    [apply],
+  );
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(SESSION_KEY);
+    setAuthed(false);
+  }, []);
+
+  /* Tokens de design aplicados ao documento */
+  const d = content.design;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--color-bg", d.bg);
+    root.style.setProperty("--color-fg", d.fg);
+    root.style.setProperty("--color-muted", d.muted);
+    root.style.setProperty("--color-accent", d.accent);
+    root.style.setProperty("--cms-radius", `${d.radius}px`);
+    root.classList.toggle("no-motion", !d.animations);
+    root.classList.toggle("no-grain", !d.grain);
+  }, [d.bg, d.fg, d.muted, d.accent, d.radius, d.animations, d.grain]);
+
+  const value = useMemo<Api>(
+    () => ({
+      content,
+      update,
+      patchSite,
+      saveProject,
+      deleteProject,
+      addLead,
+      addMedia,
+      removeMedia,
+      track,
+      resetAll,
+      exportJson,
+      importJson,
+      authed,
+      hasPassword: !!content.auth.passwordHash,
+      login,
+      setPassword,
+      logout,
+      savedAt,
+    }),
+    [
+      content, update, patchSite, saveProject, deleteProject, addLead, addMedia,
+      removeMedia, track, resetAll, exportJson, importJson, authed, login,
+      setPassword, logout, savedAt,
+    ],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useCms() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useCms deve ser usado dentro de ContentProvider");
+  return ctx;
+}
+
+/* ------------------------------------------------------------------ */
+/* Hooks de leitura para o site público                                 */
+/* ------------------------------------------------------------------ */
+export const useSite = () => useCms().content.site;
+export const useDesign = () => useCms().content.design;
+export const useServices = () =>
+  useCms()
+    .content.services.filter((s) => s.visible)
+    .sort((a, b) => a.order - b.order);
+
+/** Projetos publicados, pela ordem definida no painel */
+export function useProjects() {
+  const { content } = useCms();
+  return useMemo(
+    () =>
+      content.projects
+        .filter((p) => p.status === "published")
+        .sort((a, b) => a.order - b.order),
+    [content.projects],
+  );
+}
+
+export function useProject(slug?: string) {
+  const list = useProjects();
+  return list.find((p) => p.slug === slug);
+}
+
+export function useNextProject(slug: string) {
+  const list = useProjects();
+  const i = list.findIndex((p) => p.slug === slug);
+  return list[(i + 1) % Math.max(1, list.length)];
+}
+
+/** mailto construído a partir do email configurado */
+export function useMailto(subject = "Vamos construir algo") {
+  const site = useSite();
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}`;
+}

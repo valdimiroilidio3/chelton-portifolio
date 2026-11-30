@@ -3,11 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Chelton Mahoze — UI/UX Designer</title>
+    <title>Chelton Mahoze — Designer UI/UX</title>
     <meta
       name="description"
-      content="Chelton Mahoze — UI/UX and digital designer from Mozambique, based in Portugal. Designing digital experiences with curiosity, intention and motion."
+      content="Designer UI/UX e digital moçambicano, em Portugal. Desenho experiências digitais com curiosidade, intenção e movimento."
     />
+    <meta name="keywords" content="UI/UX, designer, Moçambique, Portugal, web design, motion" />
 
     <!-- Identidade da aplicação -->
     <meta name="application-name" content="Chelton Mahoze" />
@@ -29,35 +30,41 @@
 
     <!-- Open Graph / Twitter -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Chelton Mahoze — UI/UX Designer" />
-    <meta property="og:title" content="Chelton Mahoze — UI/UX Designer" />
+    <meta property="og:site_name" content="Chelton Mahoze — Designer UI/UX" />
+    <meta property="og:title" content="Chelton Mahoze — Designer UI/UX" />
     <meta
       property="og:description"
-      content="Chelton Mahoze — UI/UX and digital designer from Mozambique, based in Portugal. Designing digital experiences with curiosity, intention and motion."
+      content="Designer UI/UX e digital moçambicano, em Portugal. Desenho experiências digitais com curiosidade, intenção e movimento."
     />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Chelton Mahoze — UI/UX Designer" />
+    <meta name="twitter:title" content="Chelton Mahoze — Designer UI/UX" />
     <meta
       name="twitter:description"
-      content="Chelton Mahoze — UI/UX and digital designer from Mozambique, based in Portugal. Designing digital experiences with curiosity, intention and motion."
+      content="Designer UI/UX e digital moçambicano, em Portugal. Desenho experiências digitais com curiosidade, intenção e movimento."
     />
 
-    <!-- Shell mínimo (tokens da marca). Substituir pelo site real mantendo este <head>. -->
+    <!-- Tipografia (Geist / Geist Mono — tokens do design system) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Cor de fundo da marca antes do CSS carregar (evita flash branco) -->
     <style>
-      html { background: #f5f5f2; color: #111111; }
-      body {
-        margin: 0; min-height: 100vh; display: grid; place-items: center;
-        font-family: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        text-align: center; padding: 24px;
-      }
-      h1 { font-size: clamp(1.75rem, 4vw, 3rem); font-weight: 600; letter-spacing: -0.02em; margin: 0; }
-      p { color: #777777; margin: 8px 0 0; }
+      html { background: #f5f5f2; }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Chelton Mahoze</h1>
-      <p>UI/UX Designer</p>
-    </main>
+    <div id="root"></div>
+    <noscript>
+      <main style="font-family: system-ui, sans-serif; padding: 24px; color: #111">
+        <h1>Chelton Mahoze — Designer UI/UX</h1>
+        <p>Desenho experiências digitais com curiosidade, intenção e movimento.</p>
+        <p><a href="mailto:cheltonmahoze7@gmail.com">cheltonmahoze7@gmail.com</a></p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
