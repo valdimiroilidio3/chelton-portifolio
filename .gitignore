@@ -1,0 +1,11 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+*.local
+
+# Vercel / sistema
+.vercel/
+.DS_Store
+npm-debug.log*

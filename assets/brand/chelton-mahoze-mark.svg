@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!--
+    Símbolo oficial do portfólio "Chelton Mahoze — UI/UX Designer".
+    Fonte: favicon inline (data URI) do index.html do projeto original
+    (chelton-uiux-designer-portfolio). Geometria e cores preservadas:
+    quadrado #111111 com raio 14/64 e ponto central #F5F5F2 (r = 9/64).
+    Única fonte de verdade para gerar todos os rasters: `npm run icons`.
+  -->
+  <rect width="64" height="64" rx="14" fill="#111111"/>
+  <circle cx="32" cy="32" r="9" fill="#F5F5F2"/>
+</svg>
