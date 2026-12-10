@@ -193,7 +193,8 @@ export const defaultContent: Content = {
     },
   ],
   design: {
-    bg: "#F5F5F2",
+    bg: "#E3F0FC",
+    bgVersion: 2,
     fg: "#111111",
     muted: "#777777",
     accent: "#1F3BFF",

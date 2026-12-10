@@ -601,6 +601,7 @@ export function DesignPanel() {
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {[
+              { name: "Céu", bg: "#E3F0FC", fg: "#111111", muted: "#777777", accent: "#1F3BFF" },
               { name: "Papel", bg: "#F5F5F2", fg: "#111111", muted: "#777777", accent: "#1F3BFF" },
               { name: "Neve", bg: "#FFFFFF", fg: "#0A0A0A", muted: "#737373", accent: "#000000" },
               { name: "Areia", bg: "#EFE9E1", fg: "#1A1614", muted: "#7A6F66", accent: "#C2410C" },

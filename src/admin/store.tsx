@@ -72,9 +72,24 @@ interface Api {
 
 const Ctx = createContext<Api | null>(null);
 
+/**
+ * Migração de tokens — v2 mudou o fundo por omissão (creme quente →
+ * azul-céu) para harmonizar a página com o hero celeste. Só substitui
+ * quem nunca alterou o fundo (continua com o valor v1 por omissão);
+ * quem escolheu outro tema manualmente mantém a escolha.
+ */
+function migrateDesign(c: Content): Content {
+  if ((c.design.bgVersion ?? 1) >= 2) return c;
+  const bg =
+    c.design.bg.toUpperCase() === "#F5F5F2"
+      ? defaultContent.design.bg
+      : c.design.bg;
+  return { ...c, design: { ...c.design, bg, bgVersion: 2 } };
+}
+
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<Content>(() =>
-    merge(defaultContent, loadJson<Partial<Content>>(KEY)),
+    migrateDesign(merge(defaultContent, loadJson<Partial<Content>>(KEY))),
   );
   const [authed, setAuthed] = useState(
     () => sessionStorage.getItem(SESSION_KEY) === "1",

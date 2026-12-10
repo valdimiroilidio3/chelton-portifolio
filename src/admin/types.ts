@@ -206,6 +206,8 @@ export interface SeoPage {
 
 export interface DesignTokens {
   bg: string;
+  /** Versão do fundo por omissão (v2 = azul-céu, harmonizado com o hero) */
+  bgVersion?: number;
   fg: string;
   muted: string;
   accent: string;
