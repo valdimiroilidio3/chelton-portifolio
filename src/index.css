@@ -398,6 +398,213 @@ html.no-motion *::after {
   transition-duration: 0.001ms !important;
 }
 
+/* ------------------------------------------------------------------ */
+/* Hero celestial backdrop — ambient loops (desktop)                   */
+/* ------------------------------------------------------------------ */
+@keyframes hero-breath {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.022);
+  }
+}
+.hero-breath {
+  animation: hero-breath 30s ease-in-out infinite;
+  transform-origin: 50% 44%;
+  will-change: transform;
+}
+
+@keyframes wisp-drift {
+  from {
+    transform: translate3d(-5%, 0, 0);
+  }
+  to {
+    transform: translate3d(5%, 0, 0);
+  }
+}
+.hero-wisp {
+  animation-name: wisp-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+@keyframes hero-twinkle {
+  0%,
+  100% {
+    opacity: 0.12;
+    transform: translate3d(3px, 6px, 0) scale(0.5);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(-2px, -12px, 0) scale(1);
+  }
+}
+.hero-twinkle {
+  opacity: 0.5;
+  animation-name: hero-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* Four-point sparkle: cross gradients over a soft glow */
+.hero-starlet {
+  background:
+    linear-gradient(to right, transparent 44%, var(--sl, rgba(255, 255, 255, 0.95)) 50%, transparent 56%),
+    linear-gradient(to bottom, transparent 44%, var(--sl, rgba(255, 255, 255, 0.95)) 50%, transparent 56%),
+    radial-gradient(circle, var(--sg, rgba(230, 244, 255, 0.95)), rgba(230, 244, 255, 0) 65%);
+}
+
+@keyframes star-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  70% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+.hero-star-glow {
+  opacity: 0.7;
+  animation: star-pulse 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes beam-h {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(1);
+  }
+  40% {
+    opacity: 1;
+    transform: scaleX(1.1);
+  }
+  65% {
+    opacity: 0.7;
+    transform: scaleX(0.92);
+  }
+}
+.hero-beam-h {
+  opacity: 0.6;
+  animation: beam-h 5.5s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes beam-v {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleY(1.08);
+  }
+}
+.hero-beam-v {
+  opacity: 0.55;
+  animation: beam-v 4.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes glint-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes glint-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.hero-glint {
+  opacity: 0.8;
+  animation:
+    glint-spin 16s linear infinite,
+    glint-pulse 3.6s ease-in-out infinite;
+}
+
+@keyframes halo-pulse {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+.hero-halo-ring {
+  opacity: 0.85;
+  animation: halo-pulse 4.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hero-halo-bloom {
+  animation: halo-pulse 4.2s ease-in-out infinite 0.4s;
+}
+
+@keyframes halo-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+.hero-halo-float {
+  animation: halo-float 7s ease-in-out infinite;
+}
+
+@keyframes ray-sway {
+  0%,
+  100% {
+    transform: rotate(calc(var(--ray, 0deg) - 3deg));
+    opacity: 0.1;
+  }
+  50% {
+    transform: rotate(calc(var(--ray, 0deg) + 3deg));
+    opacity: 0.24;
+  }
+}
+.hero-ray {
+  opacity: 0.14;
+  transform: rotate(var(--ray, 0deg));
+  animation: ray-sway 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-breath,
+  .hero-wisp,
+  .hero-twinkle,
+  .hero-star-glow,
+  .hero-beam-h,
+  .hero-beam-v,
+  .hero-glint,
+  .hero-halo-ring,
+  .hero-halo-bloom,
+  .hero-halo-float,
+  .hero-ray {
+    animation: none !important;
+  }
+}
+
 html.no-grain .grain::after,
 html.no-grain .grain {
   --grain-off: 1;

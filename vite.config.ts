@@ -16,6 +16,6 @@ export default defineConfig({
     },
   },
   // Apenas dev/preview local (host proxy do ambiente de preview); não afeta o build.
-  server: { host: true },
+  server: { host: true, allowedHosts: true },
   preview: { host: true, allowedHosts: true },
 });
