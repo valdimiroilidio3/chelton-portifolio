@@ -250,6 +250,8 @@ export interface SiteContent {
     copyVersion?: number;
     scrollLabel: string;
     image: string;
+    /** v2 da imagem do hero (wallpaper mobile) — ver `migrateContent` */
+    imageVersion?: number;
   };
 
   intro: { statement: string; workLabel: string; workTitle: string };

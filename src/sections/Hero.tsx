@@ -8,7 +8,7 @@ import {
 } from "motion/react";
 import { useEffect, useRef, type PointerEvent } from "react";
 import { ArrowDown } from "lucide-react";
-import heroImg from "@/assets/hero.jpg";
+import heroMobile from "@/assets/hero-mobile.webp";
 import { BrandMark } from "@/components/BrandMark";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Magnetic } from "@/components/Magnetic";
@@ -85,6 +85,9 @@ export function Hero() {
   const contactLabel =
     site.nav.find((item) => item.id === "contact")?.label ?? "Contacto";
 
+  /* Placa (mobile / retrato): wallpaper por omissão ou imagem escolhida no CMS */
+  const plateSrc = site.hero.image || heroMobile;
+
   return (
     <section
       ref={ref}
@@ -103,11 +106,16 @@ export function Hero() {
         <motion.div className="absolute inset-0" style={{ scale: imgScale, y: imgY }}>
           <motion.div className="absolute -inset-[2%]" style={{ x: smx, y: smy }}>
             <img
-              src={site.hero.image || heroImg}
+              src={plateSrc}
               alt=""
               fetchPriority="high"
               decoding="async"
-              className="h-full w-full object-cover object-center grayscale contrast-[1.08] brightness-[0.85]"
+              className={cn(
+                "h-full w-full object-cover object-center contrast-[1.05] brightness-[0.95]",
+                /* Por omissão o wallpaper mobile é a arte a cores; uploads
+                   personalizados mantêm a tratativa B&W da placa. */
+                plateSrc !== heroMobile && "grayscale",
+              )}
             />
           </motion.div>
         </motion.div>

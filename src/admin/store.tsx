@@ -100,21 +100,52 @@ const HERO_COPY_V1 = {
 };
 
 function migrateContent(c: Content): Content {
-  const h = c.site.hero;
-  if ((h.copyVersion ?? 1) >= 2) return c;
-  const untouched =
-    JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) &&
-    h.sub === HERO_COPY_V1.sub &&
-    h.meta === HERO_COPY_V1.meta;
-  const hero = untouched
-    ? {
+  let site = c.site;
+  const h = site.hero;
+
+  /* ── v2 da redacção ── substitui o texto v1 apenas se ainda for
+      exactamente o original; edições do autor são preservadas. */
+  if ((h.copyVersion ?? 1) < 2) {
+    const untouched =
+      JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) &&
+      h.sub === HERO_COPY_V1.sub &&
+      h.meta === HERO_COPY_V1.meta;
+    site = {
+      ...site,
+      hero: {
         ...h,
-        headline: [...defaultContent.site.hero.headline],
-        sub: defaultContent.site.hero.sub,
-        meta: defaultContent.site.hero.meta,
-      }
-    : h;
-  return { ...c, site: { ...c.site, hero: { ...hero, copyVersion: 2 } } };
+        ...(untouched
+          ? {
+              headline: [...defaultContent.site.hero.headline],
+              sub: defaultContent.site.hero.sub,
+              meta: defaultContent.site.hero.meta,
+            }
+          : null),
+        copyVersion: 2,
+      },
+    };
+  }
+
+  /* ── v2 da imagem ── wallpaper mobile novo por omissão. Substitui
+      apenas o default antigo (URL de dev ou hash de build do `hero.jpg`);
+      imagens escolhidas no admin são preservadas. */
+  const hero = site.hero;
+  if ((hero.imageVersion ?? 1) < 2) {
+    const oldDefault =
+      !hero.image ||
+      hero.image === "/src/assets/hero.jpg" ||
+      /^\/assets\/hero-[\w-]+\.jpg$/.test(hero.image);
+    site = {
+      ...site,
+      hero: {
+        ...hero,
+        image: oldDefault ? defaultContent.site.hero.image : hero.image,
+        imageVersion: 2,
+      },
+    };
+  }
+
+  return site === c.site ? c : { ...c, site };
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {

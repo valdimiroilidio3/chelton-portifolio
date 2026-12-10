@@ -2,7 +2,7 @@
  * Conteúdo inicial (seed). Deriva dos dados estáticos existentes para que
  * o site arranque exatamente como está hoje, e o CMS passe a controlá-lo.
  */
-import heroImg from "@/assets/hero.jpg";
+import heroMobile from "@/assets/hero-mobile.webp";
 import { projects as seedProjects } from "@/data/projects";
 import { site as seedSite } from "@/data/site";
 import type { Content, CmsProject, SiteContent } from "./types";
@@ -50,7 +50,8 @@ const site: SiteContent = {
     meta: seedSite.hero.meta,
     copyVersion: 2,
     scrollLabel: seedSite.hero.scrollLabel,
-    image: heroImg,
+    image: heroMobile,
+    imageVersion: 2,
   },
 
   intro: { ...seedSite.intro },
