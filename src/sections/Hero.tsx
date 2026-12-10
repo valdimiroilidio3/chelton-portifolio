@@ -25,6 +25,22 @@ import {
 import { easeExpo } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 
+/**
+ * Dissolve do céu para a cor da página: a base do hero termina exatamente
+ * em `var(--color-bg)`, por isso não há corte tonal com a secção seguinte.
+ * `color-mix` mantém o alvo correto mesmo que o CMS mude o fundo.
+ */
+const SKY_DISSOLVE = [
+  "linear-gradient(to top,",
+  "var(--color-bg) 0%,",
+  "var(--color-bg) 5%,",
+  "color-mix(in srgb, var(--color-bg) 92%, transparent) 16%,",
+  "color-mix(in srgb, var(--color-bg) 55%, transparent) 30%,",
+  "color-mix(in srgb, var(--color-bg) 18%, transparent) 44%,",
+  "color-mix(in srgb, var(--color-bg) 0%, transparent) 58%,",
+  "rgba(196, 222, 250, 0.28) 100%)",
+].join("");
+
 export function Hero() {
   const site = useSite();
   const { ready, setNavOnDark } = useApp();
@@ -96,15 +112,16 @@ export function Hero() {
       {/* Film grain overlay */}
       <div aria-hidden className="grain pointer-events-none absolute inset-0 z-[1] mix-blend-overlay opacity-50" />
 
-      {/* Legibility gradient — light haze on the sky, deep scrim on the plate */}
+      {/* Legibility gradient — sky dissolves into the page colour on desktop,
+          deep scrim keeps the B&W plate readable on mobile */}
       <div
         aria-hidden
         className={cn(
           "pointer-events-none absolute inset-0",
-          ink
-            ? "bg-[linear-gradient(to_top,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.24)_36%,rgba(255,255,255,0)_66%,rgba(196,222,250,0.3)_100%)]"
-            : "bg-[linear-gradient(to_top,rgba(0,0,0,0.6)_0%,rgba(0,0,0,0.18)_38%,rgba(0,0,0,0.1)_70%,rgba(0,0,0,0.34)_100%)]",
+          !ink &&
+            "bg-[linear-gradient(to_top,rgba(0,0,0,0.6)_0%,rgba(0,0,0,0.18)_38%,rgba(0,0,0,0.1)_70%,rgba(0,0,0,0.34)_100%)]",
         )}
+        style={ink ? { background: SKY_DISSOLVE } : undefined}
       />
 
       {/* Mouse-repel glyph field */}

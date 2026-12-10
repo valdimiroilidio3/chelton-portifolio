@@ -4,7 +4,7 @@
 /* Design tokens                                                        */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #f5f5f2;
+  --color-bg: #e3f0fc;
   --color-fg: #111111;
   --color-muted: #777777;
   --color-line: rgba(0, 0, 0, 0.1);
@@ -156,7 +156,7 @@ html.lenis body {
 /* Materials                                                            */
 /* ------------------------------------------------------------------ */
 .glass {
-  background: rgba(245, 245, 242, 0.62);
+  background: rgba(227, 240, 252, 0.62);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -218,7 +218,7 @@ html.lenis body {
   .glass {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    background: rgba(245, 245, 242, 0.97);
+    background: rgba(227, 240, 252, 0.97);
   }
   .glass-dark {
     -webkit-backdrop-filter: none;
