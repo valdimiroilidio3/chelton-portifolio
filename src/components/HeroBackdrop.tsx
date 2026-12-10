@@ -36,6 +36,11 @@ const IH = 941;
 /** Star core + halo ellipse, located by pixel analysis of the source. */
 const STAR = { x: 0.5, y: 0.0955 };
 const HALO = { x: 0.4486, y: 0.337, w: 0.104, h: 0.044 };
+/** Middle angel's eyes (fractions of the source canvas) — measured from a face crop. */
+const EYES = [
+  { fx: 0.48786, fy: 0.48534 },
+  { fx: 0.51776, fy: 0.49065 },
+];
 
 /**
  * Soft elliptical feather. The solid core (≤55%) is sized so the whole
@@ -97,6 +102,11 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
   const ny = useMotionValue(0);
   const sx = useSpring(nx, { stiffness: 45, damping: 18, mass: 1.6 });
   const sy = useSpring(ny, { stiffness: 45, damping: 18, mass: 1.6 });
+  /* Gaze — quicker, livelier springs so the eyes dart before the scene settles */
+  const gx = useSpring(nx, { stiffness: 110, damping: 15, mass: 0.9 });
+  const gy = useSpring(ny, { stiffness: 110, damping: 15, mass: 0.9 });
+  const eyeX = useTransform(gx, (v) => v * 12);
+  const eyeY = useTransform(gy, (v) => v * 8);
   useEffect(() => {
     if (!fine || reduce) return;
     const onMove = (e: PointerEvent) => {
@@ -139,7 +149,19 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
     const oy = (rh - h) / 2;
     const X = (f: number) => f * rw - ox;
     const Y = (f: number) => f * rh - oy;
+    /* Feathered windows over the eyes: solid across the eye opening (plus
+       gaze slack), fading onto the lids so the slide never shows a seam. */
+    const rx = 14 * s + 9;
+    const fx = 14 * s + 26;
+    const fy = 9 * s + 19;
+    const solid = Math.round((rx / fx) * 1000) / 10;
+    const eyeMask = EYES.map((e) => {
+      const cx = X(e.fx).toFixed(1);
+      const cy = Y(e.fy).toFixed(1);
+      return `radial-gradient(ellipse ${fx.toFixed(1)}px ${fy.toFixed(1)}px at ${cx}px ${cy}px, rgba(0,0,0,1) ${solid}%, rgba(0,0,0,0) 100%)`;
+    }).join(", ");
     return {
+      eyeMask,
       star: {
         cx: X(STAR.x),
         cy: Y(STAR.y),
@@ -262,6 +284,24 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
 
               {anchors && (
                 <>
+                  {/* Living gaze — a feathered window over the middle angel's
+                      eyes; the artwork inside slides toward the pointer */}
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      maskImage: anchors.eyeMask,
+                      WebkitMaskImage: anchors.eyeMask,
+                    }}
+                  >
+                    <motion.img
+                      src={skyImg}
+                      alt=""
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                      style={{ x: eyeX, y: eyeY }}
+                    />
+                  </div>
+
                   {/* Light rays fanning down from the star */}
                   {[-1, 1].map((dir) => (
                     <span
