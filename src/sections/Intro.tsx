@@ -33,11 +33,28 @@ function Stamp() {
   );
 }
 
+/**
+ * Céu em degradê — começa exatamente na cor da página (colagem perfeita
+ * com a base do hero), aprofunda em azul, clareia para branco e volta ao
+ * tom da página (colagem perfeita com o Work). Só azul e branco.
+ */
+const INTRO_SKY = [
+  "linear-gradient(180deg,",
+  "var(--color-bg) 0%,",
+  "#a8cff5 26%,",
+  "#ffffff 58%,",
+  "var(--color-bg) 100%)",
+].join("");
+
 export function Intro() {
   const site = useSite();
   return (
-    <>
-      <section aria-label="Declaração" className="gutter pb-16 pt-28 md:pb-24 md:pt-48">
+    <section
+      aria-label="Declaração"
+      className="grain relative"
+      style={{ background: INTRO_SKY }}
+    >
+      <div className="gutter pb-16 pt-28 md:pb-24 md:pt-48">
         <div className="mx-auto grid max-w-[1400px] gap-8 md:grid-cols-12">
           <div className="flex items-start justify-between md:col-span-2 md:flex-col md:gap-10">
             <Reveal>
@@ -52,7 +69,7 @@ export function Intro() {
             className="headline text-big md:col-span-10 lg:col-span-9"
           />
         </div>
-      </section>
+      </div>
 
       {/* Cinematic band — inherits scroll velocity */}
       <div className="border-y hairline py-5 md:py-7">
@@ -74,6 +91,6 @@ export function Intro() {
           ))}
         </VelocityMarquee>
       </div>
-    </>
+    </section>
   );
 }
