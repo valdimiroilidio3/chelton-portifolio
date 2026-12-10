@@ -45,10 +45,10 @@ const site: SiteContent = {
   })),
 
   hero: {
-    greeting: seedSite.hero.greeting,
     headline: [...seedSite.hero.headline],
     sub: seedSite.hero.sub,
     meta: seedSite.hero.meta,
+    copyVersion: 2,
     scrollLabel: seedSite.hero.scrollLabel,
     image: heroImg,
   },

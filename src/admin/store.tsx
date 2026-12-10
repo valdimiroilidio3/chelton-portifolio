@@ -87,9 +87,41 @@ function migrateDesign(c: Content): Content {
   return { ...c, design: { ...c.design, bg, bgVersion: 2 } };
 }
 
+/* ── v2 da redacção do hero ─────────────────────────────────────────
+ * A primeira dobra foi redesenhada (headline/sub/meta novos).
+ * Substitui APENAS se o conteúdo guardado ainda for exactamente o
+ * original v1 — quem editou o texto guarda o que escreveu.
+ * `copyVersion` marca o conteúdo já visto por esta migração.
+ */
+const HERO_COPY_V1 = {
+  headline: ["UI/UX", "Designer"],
+  sub: "Desenho experiências digitais com curiosidade, intenção e movimento.",
+  meta: "Em Coimbra, Portugal · De Moçambique",
+};
+
+function migrateContent(c: Content): Content {
+  const h = c.site.hero;
+  if ((h.copyVersion ?? 1) >= 2) return c;
+  const untouched =
+    JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) &&
+    h.sub === HERO_COPY_V1.sub &&
+    h.meta === HERO_COPY_V1.meta;
+  const hero = untouched
+    ? {
+        ...h,
+        headline: [...defaultContent.site.hero.headline],
+        sub: defaultContent.site.hero.sub,
+        meta: defaultContent.site.hero.meta,
+      }
+    : h;
+  return { ...c, site: { ...c.site, hero: { ...hero, copyVersion: 2 } } };
+}
+
 export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<Content>(() =>
-    migrateDesign(merge(defaultContent, loadJson<Partial<Content>>(KEY))),
+    migrateContent(
+      migrateDesign(merge(defaultContent, loadJson<Partial<Content>>(KEY))),
+    ),
   );
   const [authed, setAuthed] = useState(
     () => sessionStorage.getItem(SESSION_KEY) === "1",
@@ -220,7 +252,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     (raw: string) => {
       try {
         const parsed = JSON.parse(raw) as Partial<Content>;
-        const next = merge(defaultContent, parsed);
+        const next = migrateContent(merge(defaultContent, parsed));
         setContent(next);
         saveJson(KEY, next);
         setSavedAt(Date.now());

@@ -243,10 +243,11 @@ export interface SiteContent {
   socials: SocialItem[];
 
   hero: {
-    greeting: string;
     headline: string[];
     sub: string;
     meta: string;
+    /** v2 da redacção do hero — ver `migrateContent` em `admin/store.tsx` */
+    copyVersion?: number;
     scrollLabel: string;
     image: string;
   };
