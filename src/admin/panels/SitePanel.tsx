@@ -46,9 +46,6 @@ export function HomepagePanel() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Hero">
           <div className="flex flex-col gap-4">
-            <Field label="Saudação">
-              <Input value={s.hero.greeting} onChange={(e) => patchSite({ hero: { ...s.hero, greeting: e.target.value } })} />
-            </Field>
             <Field label="Título" hint="Uma linha por campo — cada linha é uma linha do título gigante">
               <LineList
                 values={s.hero.headline}

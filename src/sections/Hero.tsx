@@ -7,15 +7,16 @@ import {
   useTransform,
 } from "motion/react";
 import { useEffect, useRef, type PointerEvent } from "react";
+import { ArrowDown } from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
+import { BrandMark } from "@/components/BrandMark";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
+import { Magnetic } from "@/components/Magnetic";
 import { Reveal } from "@/components/Reveal";
 import { RepelField } from "@/components/RepelField";
 import { Chars } from "@/components/SplitText";
 import { useSite } from "@/admin/store";
-import {
-  useApp,
-} from "@/lib/app-context";
+import { useApp } from "@/lib/app-context";
 import {
   useFinePointer,
   useIsMobile,
@@ -43,7 +44,7 @@ const SKY_DISSOLVE = [
 
 export function Hero() {
   const site = useSite();
-  const { ready, setNavOnDark } = useApp();
+  const { setNavOnDark, scrollTo } = useApp();
   const ref = useRef<HTMLElement>(null);
   const reduce = usePrefersReducedMotion();
   const isMobile = useIsMobile();
@@ -80,6 +81,9 @@ export function Hero() {
     mx.set((e.clientX / window.innerWidth - 0.5) * 18);
     my.set((e.clientY / window.innerHeight - 0.5) * 12);
   };
+
+  const contactLabel =
+    site.nav.find((item) => item.id === "contact")?.label ?? "Contacto";
 
   return (
     <section
@@ -133,27 +137,66 @@ export function Hero() {
         />
       )}
 
-      {/* Copy */}
+      {/*
+        ═══════════ Primeira dobra — copy editorial ═══════════
+        A entrada é montada com o componente (não espera por `ready`):
+        anima enquanto a cortina do intro ainda está a descer, por isso a
+        dobra é legível no momento em que ela levanta — progressiva, sem
+        atrasar o acesso ao conteúdo.
+      */}
       <motion.div
         style={{ y: copyY, opacity: copyOpacity }}
         className="gutter relative z-10 flex h-full flex-col justify-end pb-28 md:pb-24"
       >
-        <div className="mx-auto w-full max-w-[1400px]">
-          <Reveal show={ready} delay={0.35} blur className="mb-6 md:mb-9">
+        {/* Identidade — nome e posicionamento, imediatamente compreensíveis */}
+        <Reveal
+          show
+          delay={0.15}
+          y={16}
+          className="gutter absolute inset-x-0 top-[92px] md:top-[104px]"
+        >
+          <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center gap-x-3 gap-y-1">
+            <BrandMark className="size-[22px]" tone={ink ? "dark" : "light"} />
             <span
               className={cn(
-                "eyebrow",
-                ink ? "text-[#123a66]/75" : "text-white/75",
+                "text-[14px] font-medium tracking-[-0.01em]",
+                ink ? "text-[#0a2a52]" : "text-white",
               )}
             >
-              {site.hero.greeting}
+              {site.name}
             </span>
-          </Reveal>
+            <span
+              className={cn("eyebrow", ink ? "text-[#123a66]/70" : "text-white/70")}
+            >
+              {site.role}
+            </span>
+            <span
+              aria-hidden
+              className={cn(
+                "hidden h-3 w-px lg:block",
+                ink ? "bg-[#123a66]/30" : "bg-white/30",
+              )}
+            />
+            <span
+              className={cn(
+                "eyebrow hidden lg:block",
+                ink ? "text-[#123a66]/50" : "text-white/50",
+              )}
+            >
+              {site.route}
+            </span>
+          </div>
+        </Reveal>
 
-          <div className="relative w-fit">
+        <div className="mx-auto w-full max-w-[1400px]">
+          {/* Headline curto, escala editorial — frase não maiúscula */}
+          <div className="relative w-fit max-w-full">
             <h1
               className={cn(
-                "display text-hero uppercase",
+                "display text-hero",
+                /* <520px: 64px min would overflow "com intenção." — scale with
+                   the viewport so the two-line structure never breaks */
+                "max-[520px]:text-[12.5vw]",
                 ink && "text-[#08284f]",
               )}
             >
@@ -162,58 +205,121 @@ export function Hero() {
                   key={line}
                   as="span"
                   text={line}
-                  show={ready}
-                  delay={0.45 + i * 0.12}
+                  show
+                  delay={0.2 + i * 0.16}
                   stagger={0.045}
-                  duration={1.3}
+                  duration={1.2}
                   lift
                   className="block"
                 />
               ))}
             </h1>
-            {/* One-time light sweep across the headline once it has settled */}
+            {/* One-time light sweep across the headline */}
             {!reduce && (
               <motion.span
                 aria-hidden
                 className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent)] mix-blend-overlay"
                 initial={{ left: "-40%", opacity: 0 }}
-                animate={ready ? { left: "140%", opacity: [0, 1, 0] } : undefined}
-                transition={{ duration: 1.3, ease: easeExpo, delay: 1.35 }}
+                animate={{ left: "140%", opacity: [0, 1, 0] }}
+                transition={{ duration: 1.3, ease: easeExpo, delay: 1.15 }}
               />
             )}
           </div>
 
-          <div className="mt-8 grid grid-cols-1 items-end gap-5 md:mt-12 md:grid-cols-12 md:gap-8">
-            <Reveal show={ready} delay={0.95} className="md:col-span-5">
-              <p
-                className={cn(
-                  "body-lg max-w-[34ch]",
-                  ink ? "text-[#123a66]/85" : "text-white/85",
-                )}
-              >
-                {site.hero.sub}
-              </p>
-            </Reveal>
-            <Reveal show={ready} delay={1.1} className="md:col-span-4 md:col-start-9 md:text-right">
-              <span
-                className={cn(
-                  "eyebrow",
-                  ink ? "text-[#123a66]/60" : "text-white/60",
-                )}
-              >
-                {site.hero.meta}
-              </span>
+          {/* Rail inferior assimétrico — leitura à esquerda, acções à direita */}
+          <div className="mt-9 grid grid-cols-1 items-end gap-7 md:mt-12 md:grid-cols-12 md:gap-8">
+            <div className="md:col-span-6 lg:col-span-5">
+              <Reveal show delay={0.7} y={20}>
+                <p
+                  className={cn(
+                    "body-lg max-w-[38ch]",
+                    ink ? "text-[#123a66]/85" : "text-white/85",
+                  )}
+                >
+                  {site.hero.sub}
+                </p>
+              </Reveal>
+              <Reveal show delay={0.88} y={14} className="mt-4">
+                <span
+                  className={cn(
+                    "eyebrow",
+                    ink ? "text-[#123a66]/60" : "text-white/60",
+                  )}
+                >
+                  {site.hero.meta}
+                </span>
+              </Reveal>
+            </div>
+
+            <Reveal
+              show
+              delay={0.8}
+              y={20}
+              className="flex flex-wrap gap-3 md:col-span-6 md:justify-end lg:col-span-7 lg:col-start-6"
+            >
+              <Magnetic>
+                <button
+                  type="button"
+                  onClick={() => scrollTo("#work", { offset: -8 })}
+                  data-cursor="link"
+                  className={cn(
+                    "group inline-flex min-h-[46px] items-center gap-2.5 rounded-full px-7 text-[15px] font-medium tracking-[-0.01em] transition-colors duration-300",
+                    ink
+                      ? "bg-[#0a2a52] text-[#eaf5ff] hover:bg-[#0e3d70]"
+                      : "bg-bg text-fg hover:bg-white",
+                  )}
+                >
+                  {site.ui.exploreWork}
+                  <ArrowDown className="size-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+                </button>
+              </Magnetic>
+              <Magnetic>
+                <button
+                  type="button"
+                  onClick={() => scrollTo("#contact", { offset: -8 })}
+                  data-cursor="link"
+                  className={cn(
+                    "group inline-flex min-h-[46px] items-center rounded-full px-7 text-[15px] font-medium tracking-[-0.01em] transition-colors duration-300",
+                    ink
+                      ? "border border-[#0a2a52]/30 text-[#0a2a52] hover:border-[#0a2a52]/55 hover:bg-[#0a2a52]/[0.06]"
+                      : "border border-white/45 text-white hover:bg-white/10",
+                  )}
+                >
+                  {contactLabel}
+                </button>
+              </Magnetic>
             </Reveal>
           </div>
         </div>
       </motion.div>
 
-      {/* Bottom rail: scroll hint */}
+      {/* Marca fantasma — elemento distintivo da identidade no espaço
+          negativo superior (variação a tinta apenas; a placa fica limpa) */}
+      {ink && (
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.55, duration: 1.5, ease: easeExpo }}
+          className="pointer-events-none absolute right-[7%] top-[22%] z-10 hidden lg:block"
+        >
+          <div className="hero-halo-float relative size-[176px] xl:size-[216px]">
+            <BrandMark className="size-full opacity-[0.16]" />
+            <div className="spin-slow absolute -inset-6 rounded-full border border-dashed border-[#0a2a52]/40" />
+            <div
+              className="spin-slow absolute -inset-[34px] rounded-full border border-[#0a2a52]/20"
+              style={{ animationDirection: "reverse", animationDuration: "95s" }}
+            />
+          </div>
+        </motion.div>
+      )}
+
+      {/* Bottom rail: scroll hint — assenta quando a dobra já abriu */}
       <motion.div
         className="gutter absolute inset-x-0 bottom-0 z-20 flex items-center justify-between pb-6 md:pb-7"
         initial={{ opacity: 0 }}
-        animate={ready ? { opacity: 1 } : undefined}
-        transition={{ duration: 1, delay: 1.4 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 1, delay: 1.3 }}
       >
         <div className="mx-auto flex w-full max-w-[1400px] items-center justify-between">
           <div

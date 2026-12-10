@@ -27,10 +27,9 @@ export const site = {
   ],
 
   hero: {
-    greeting: "Olá, sou o Chelton.",
-    headline: ["UI/UX", "Designer"],
-    sub: "Desenho experiências digitais com curiosidade, intenção e movimento.",
-    meta: "Em Coimbra, Portugal · De Moçambique",
+    headline: ["Movimento", "com intenção."],
+    sub: "Interfaces, identidades e experiências digitais.",
+    meta: "Coimbra, Portugal · Disponível para colaborações",
     scrollLabel: "Scroll",
   },
 
@@ -141,6 +140,7 @@ export const site = {
     intro: "(Intro)",
     viewProject: "Ver projeto",
     allWork: "Todo o trabalho",
+    exploreWork: "Explorar projetos",
     scroll: "Scroll",
     menu: "Menu",
     location: "Localização",
