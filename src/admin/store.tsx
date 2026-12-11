@@ -99,13 +99,19 @@ const HERO_COPY_V1 = {
   meta: "Em Coimbra, Portugal · De Moçambique",
 };
 
+const HERO_COPY_V2 = {
+  headline: ["Movimento", "com intenção."],
+  sub: "Interfaces, identidades e experiências digitais.",
+  meta: "Coimbra, Portugal · Disponível para colaborações",
+};
+
 function migrateContent(c: Content): Content {
   let site = c.site;
-  const h = site.hero;
 
-  /* ── v2 da redacção ── substitui o texto v1 apenas se ainda for
-      exactamente o original; edições do autor são preservadas. */
-  if ((h.copyVersion ?? 1) < 2) {
+  /* ── v2 da redacção ── texto v1 → v2, apenas se ainda for exactamente
+      o original; edições do autor são preservadas. */
+  if ((site.hero.copyVersion ?? 1) < 2) {
+    const h = site.hero;
     const untouched =
       JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) &&
       h.sub === HERO_COPY_V1.sub &&
@@ -116,12 +122,33 @@ function migrateContent(c: Content): Content {
         ...h,
         ...(untouched
           ? {
-              headline: [...defaultContent.site.hero.headline],
-              sub: defaultContent.site.hero.sub,
-              meta: defaultContent.site.hero.meta,
+              headline: [...HERO_COPY_V2.headline],
+              sub: HERO_COPY_V2.sub,
+              meta: HERO_COPY_V2.meta,
             }
           : null),
         copyVersion: 2,
+      },
+    };
+  }
+
+  /* ── v3 da redacção ── o nome e a função passam a ocupar o lugar do
+      título gigante (o ícone junto ao nome desapareceu). Substitui apenas
+      títulos ainda por omissão (default v1 ou v2); títulos editados pelo
+      autor são preservados. */
+  if ((site.hero.copyVersion ?? 1) < 3) {
+    const h = site.hero;
+    const defaultTitle =
+      JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) ||
+      JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V2.headline);
+    site = {
+      ...site,
+      hero: {
+        ...h,
+        ...(defaultTitle
+          ? { headline: [...defaultContent.site.hero.headline] }
+          : null),
+        copyVersion: 3,
       },
     };
   }

@@ -156,39 +156,18 @@ export function Hero() {
         style={{ y: copyY, opacity: copyOpacity }}
         className="gutter relative z-10 flex h-full flex-col justify-end pb-28 md:pb-24"
       >
-        {/* Identidade — nome e posicionamento, imediatamente compreensíveis */}
+        {/* Folio — rota no canto superior esquerdo (sem marca ao lado) */}
         <Reveal
           show
           delay={0.15}
           y={16}
           className="gutter absolute inset-x-0 top-[92px] md:top-[104px]"
         >
-          <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center gap-x-3 gap-y-1">
-            <BrandMark className="size-[22px]" tone={ink ? "dark" : "light"} />
-            <span
-              className={cn(
-                "text-[14px] font-medium tracking-[-0.01em]",
-                ink ? "text-[#0a2a52]" : "text-white",
-              )}
-            >
-              {site.name}
-            </span>
-            <span
-              className={cn("eyebrow", ink ? "text-[#123a66]/70" : "text-white/70")}
-            >
-              {site.role}
-            </span>
-            <span
-              aria-hidden
-              className={cn(
-                "hidden h-3 w-px lg:block",
-                ink ? "bg-[#123a66]/30" : "bg-white/30",
-              )}
-            />
+          <div className="mx-auto flex w-full max-w-[1400px] items-center">
             <span
               className={cn(
                 "eyebrow hidden lg:block",
-                ink ? "text-[#123a66]/50" : "text-white/50",
+                ink ? "text-[#123a66]/55" : "text-white/55",
               )}
             >
               {site.route}
@@ -197,14 +176,15 @@ export function Hero() {
         </Reveal>
 
         <div className="mx-auto w-full max-w-[1400px]">
-          {/* Headline curto, escala editorial — frase não maiúscula */}
+          {/* Identidade como título: nome + função, escala editorial */}
           <div className="relative w-fit max-w-full">
             <h1
               className={cn(
                 "display text-hero",
-                /* <520px: 64px min would overflow "com intenção." — scale with
-                   the viewport so the two-line structure never breaks */
-                "max-[520px]:text-[12.5vw]",
+                /* <520px: "Chelton Mahoze" mede 6.95em — 64px min rebentava
+                   (máx. 48px a 375px); 12vw mantém as duas linhas em qualquer
+                   telemóvel. >=521px: text-hero (clamp 64→180) cabe sempre. */
+                "max-[520px]:text-[12vw]",
                 ink && "text-[#08284f]",
               )}
             >
