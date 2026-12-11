@@ -246,7 +246,7 @@ export interface SiteContent {
     headline: string[];
     sub: string;
     meta: string;
-    /** v2 da redacção do hero — ver `migrateContent` em `admin/store.tsx` */
+    /** Versão da redacção do hero (v3 actual) — ver `migrateContent` */
     copyVersion?: number;
     scrollLabel: string;
     image: string;

@@ -48,10 +48,10 @@ const site: SiteContent = {
     headline: [...seedSite.hero.headline],
     sub: seedSite.hero.sub,
     meta: seedSite.hero.meta,
-    copyVersion: 2,
     scrollLabel: seedSite.hero.scrollLabel,
     image: heroMobile,
     imageVersion: 2,
+    copyVersion: 3,
   },
 
   intro: { ...seedSite.intro },
