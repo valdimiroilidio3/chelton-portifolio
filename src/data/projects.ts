@@ -73,12 +73,8 @@ export const projects: Project[] = [
       title: "Sites que trabalham pelo seu negócio.",
       action: "Iniciar um projeto",
     },
-    cover: { src: shots.orbita.cover, alt: "Página inicial do site ORBITA — landing page escura com tipografia gigante.", ...COVER },
-    gallery: [
-      { src: shots.orbita.shots[0], alt: "Secção de serviços do site ORBITA.", ...SHOT },
-      { src: shots.orbita.shots[1], alt: "Secção de projetos do site ORBITA.", ...SHOT },
-      { src: shots.orbita.shots[2], alt: "Secção final e rodapé do site ORBITA.", ...SHOT },
-    ],
+    cover: { ...shots.orbita.cover, ...COVER },
+    gallery: shots.orbita.gallery.map((s) => ({ ...s, ...SHOT })),
     meta: {
       role: "Design & Desenvolvimento",
       type: "Conceito · Projeto pessoal",
@@ -133,12 +129,8 @@ export const projects: Project[] = [
       title: "Sérum hidratante com vitamina C.",
       action: "Adicionar ao cesto",
     },
-    cover: { src: shots.sidmissabeauty.cover, alt: "Página inicial do site SIDMISSA BEAUTY.", ...COVER },
-    gallery: [
-      { src: shots.sidmissabeauty.shots[0], alt: "Secção de produtos do site SIDMISSA BEAUTY.", ...SHOT },
-      { src: shots.sidmissabeauty.shots[1], alt: "Secção editorial do site SIDMISSA BEAUTY.", ...SHOT },
-      { src: shots.sidmissabeauty.shots[2], alt: "Secção final do site SIDMISSA BEAUTY.", ...SHOT },
-    ],
+    cover: { ...shots.sidmissabeauty.cover, ...COVER },
+    gallery: shots.sidmissabeauty.gallery.map((s) => ({ ...s, ...SHOT })),
     meta: {
       role: "UI/UX Design · Front-end",
       type: "Conceito · Projeto pessoal",
@@ -192,12 +184,8 @@ export const projects: Project[] = [
       title: "Alimente a sua casa com a luz que já tem.",
       action: "Simular poupança",
     },
-    cover: { src: shots.lumera.cover, alt: "Página inicial do site LUMERA — energia solar em Portugal.", ...COVER },
-    gallery: [
-      { src: shots.lumera.shots[0], alt: "Secção de soluções do site LUMERA.", ...SHOT },
-      { src: shots.lumera.shots[1], alt: "Secção 'como funciona' do site LUMERA.", ...SHOT },
-      { src: shots.lumera.shots[2], alt: "Secção de projetos do site LUMERA.", ...SHOT },
-    ],
+    cover: { ...shots.lumera.cover, ...COVER },
+    gallery: shots.lumera.gallery.map((s) => ({ ...s, ...SHOT })),
     meta: {
       role: "UI/UX Design · Front-end",
       type: "Conceito · Projeto pessoal",
@@ -251,30 +239,8 @@ export const projects: Project[] = [
       title: "Football Lifestyle Culture.",
       action: "Ver coleção",
     },
-    cover: {
-      src: shots.walk.cover,
-      alt: "Página inicial do site W4LK — hero Football Lifestyle Culture.",
-      ...COVER,
-    },
-    gallery: [
-      {
-        src: "https://walkfashion.runable.site/images/hero-desktop-main.webp",
-        alt: "Hero do site W4LK — Football Lifestyle Culture com a nova coleção.",
-        w: 1600,
-        h: 900,
-      },
-      {
-        src: "https://walkfashion.runable.site/images/afro-essence-model.webp",
-        alt: "Campanha Retro Legends da W4LK — camisolas retro com corte moderno.",
-        w: 1200,
-        h: 1500,
-      },
-      {
-        src: shots.walk.shots[2],
-        alt: "Vista geral do site W4LK — coleções e produtos da loja.",
-        ...SHOT,
-      },
-    ],
+    cover: { ...shots.walk.cover, ...COVER },
+    gallery: shots.walk.gallery.map((s) => ({ ...s, ...SHOT })),
     meta: {
       role: "UI/UX Design · Art Direction",
       type: "Conceito · Projeto pessoal",
@@ -347,31 +313,11 @@ export const projects: Project[] = [
       title: "O teu dinheiro. O teu cartão.",
       action: "Obter o cartão",
     },
-    cover: {
-      src: shots.walkfintech.cover,
-      alt: "Landing page da WALK Fintech — O teu dinheiro. O teu cartão. O teu controlo.",
-      ...COVER,
-    },
-    /* Páginas interiores reais do produto (parâmetros thum.io já
-       comprovados: width/1600 + crop/1000) — cobrem as três âncoras
-       do estudo: contas, cartões e segurança. */
-    gallery: [
-      {
-        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/contas",
-        alt: "Página de contas da WALK Fintech — quatro moedas ativas e simulador de câmbio.",
-        ...SHOT,
-      },
-      {
-        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/cartoes",
-        alt: "Página de cartões da WALK Fintech — três formatos, planos e personalização.",
-        ...SHOT,
-      },
-      {
-        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/seguranca",
-        alt: "Página de segurança da WALK Fintech — sessões, passkeys e integridade contabilística.",
-        ...SHOT,
-      },
-    ],
+    cover: { ...shots.walkfintech.cover, ...COVER },
+    /* Sem galeria: o site não publica screenshots fotográficos e não se
+       inventam capturas — o CaseStudy adapta-se (paleta apresentada
+       sozinha no bloco de design). */
+    gallery: shots.walkfintech.gallery.map((s) => ({ ...s, ...SHOT })),
     meta: {
       role: "UI/UX Design · Art Direction",
       type: "Conceito · Projeto pessoal",

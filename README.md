@@ -12,6 +12,7 @@ npm run preview    # serve dist/ localmente
 npm run typecheck  # tsc --noEmit
 npm test           # validação automatizada dos ícones/manifest/<head> (108 verificações)
 npm run icons      # regenera TODOS os rasters a partir de assets/brand/*.svg
+npm run capture    # screenshots reais dos projetos via Playwright (fallback claro sem browser/rede)
 ```
 
 ---
@@ -108,6 +109,9 @@ Para trocar o símbolo: substituir `assets/brand/chelton-mahoze-mark.svg` → `n
 - CMS local ao browser (não sincroniza entre dispositivos nem com a base de dados do site em produção).
 - Sem `og:image` (não existe imagem OG oficial neste repositório); `<html lang="en">` mantido como no
   original, embora o conteúdo esteja em português.
-- Taxas de câmbio indicativas em `src/data/pricing.ts`; capturas de ecrã dos projetos via `image.thum.io`
-  (dependência externa, como no original). Bundle principal ~554 kB (aviso do Vite; igual ao original).
+- Taxas de câmbio indicativas em `src/data/pricing.ts`; imagens dos projetos **sem serviços externos de
+  captura** (thum.io removido): URLs de origem dos próprios sites + assets locais em `image-search/`,
+  captura opcional via Playwright (`npm run capture` → `src/assets/work/captures/`, com prioridade
+  automática no bundle) e fallback visual no `ProjectVisual` quando uma imagem não carrega.
+  Bundle principal ~554 kB (aviso do Vite; igual ao original).
 - `short_name` com 14 caracteres pode ser truncado em alguns launchers Android.
