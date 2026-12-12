@@ -38,6 +38,13 @@ export interface Project {
     interaction: string[];
     result: string[];
   };
+  /**
+   * Case study — statement editorial grande e destaques de produto,
+   * apresentados na banda de impacto pós-cover (campo-gated: sem
+   * estes campos a página mantém o render atual).
+   */
+  statement?: string;
+  highlights?: { value: string; label: string }[];
 }
 
 const COVER = { w: 1600, h: 900 };
@@ -320,6 +327,21 @@ export const projects: Project[] = [
       { name: "Névoa", hex: "#E8E8E6" },
       { name: "Osso", hex: "#F5F5F2" },
     ],
+    statement: "O teu dinheiro. O teu cartão. O teu controlo.",
+    highlights: [
+      {
+        value: "4",
+        label: "moedas na conta — EUR, USD, GBP e MZN, com conversão integrada.",
+      },
+      {
+        value: "3",
+        label: "formatos de cartão — físico, virtual e descartável, com limites por cartão.",
+      },
+      {
+        value: "60s",
+        label: "cotações validadas de 60 segundos antes de cada confirmação.",
+      },
+    ],
     fragment: {
       kicker: "WALK Fintech",
       title: "O teu dinheiro. O teu cartão.",
@@ -330,20 +352,23 @@ export const projects: Project[] = [
       alt: "Landing page da WALK Fintech — O teu dinheiro. O teu cartão. O teu controlo.",
       ...COVER,
     },
+    /* Páginas interiores reais do produto (parâmetros thum.io já
+       comprovados: width/1600 + crop/1000) — cobrem as três âncoras
+       do estudo: contas, cartões e segurança. */
     gallery: [
       {
-        src: shots.walkfintech.shots[0],
-        alt: "Captura da landing da WALK Fintech — proposta de valor e cartões.",
+        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/contas",
+        alt: "Página de contas da WALK Fintech — quatro moedas ativas e simulador de câmbio.",
         ...SHOT,
       },
       {
-        src: shots.walkfintech.shots[1],
-        alt: "Captura da landing da WALK Fintech — contas multimoeda e controlo do cartão.",
+        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/cartoes",
+        alt: "Página de cartões da WALK Fintech — três formatos, planos e personalização.",
         ...SHOT,
       },
       {
-        src: shots.walkfintech.shots[2],
-        alt: "Captura da landing da WALK Fintech — app demonstrativa e criação de conta.",
+        src: "https://image.thum.io/get/width/1600/crop/1000/wait/6/noanimate/https://walkfintech.vercel.app/seguranca",
+        alt: "Página de segurança da WALK Fintech — sessões, passkeys e integridade contabilística.",
         ...SHOT,
       },
     ],

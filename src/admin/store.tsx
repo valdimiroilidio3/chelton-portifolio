@@ -139,6 +139,31 @@ function migrateProjects(c: Content): Content {
     }
   }
 
+  /* backfill de campos novos no walkfintech já anexado: preenche
+     statement/highlights em falta e troca a galeria antiga (3× fullpage
+     da landing) pelas páginas interiores reais do produto.
+     {…fresh, …saved} mantém as edições do autor e só acrescenta o que
+     falta; a detecção de `fullpage` torna-o idempotente — sem migração
+     no browser (defaults já completos) é no-op. */
+  const wfi = out.projects.findIndex((p) => p.slug === "walkfintech");
+  if (wfi >= 0) {
+    const savedW = out.projects[wfi];
+    const staleGallery = savedW.gallery?.some((g) => g.src.includes("/fullpage/")) ?? false;
+    if (!savedW.statement || !savedW.highlights || staleGallery) {
+      const freshW = defaultContent.projects.find((q) => q.slug === "walkfintech");
+      if (freshW) {
+        out = {
+          ...out,
+          projects: out.projects.map((q, i) =>
+            i === wfi
+              ? { ...freshW, ...q, ...(staleGallery ? { gallery: freshW.gallery } : {}) }
+              : q,
+          ),
+        };
+      }
+    }
+  }
+
   return out;
 }
 

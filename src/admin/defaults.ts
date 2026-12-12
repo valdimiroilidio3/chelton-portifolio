@@ -105,6 +105,8 @@ const projects: CmsProject[] = seedProjects.map((p, i) => ({
   order: i,
   status: "published",
   palette: clone(p.palette),
+  ...(p.statement !== undefined ? { statement: p.statement } : {}),
+  ...(p.highlights !== undefined ? { highlights: p.highlights.map((h) => ({ ...h })) } : {}),
   tech: [...p.meta.stack],
   services: p.meta.role.split(" · "),
   tags: p.category.split(" / ").map((t) => t.trim()),

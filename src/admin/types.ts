@@ -75,6 +75,10 @@ export interface CmsProject {
   order: number;
   status: Status;
   palette: { name: string; hex: string }[];
+  /** Case study — statement editorial grande (banda de impacto pós-cover). */
+  statement?: string;
+  /** Case study — destaques de produto da banda de impacto (valor + legenda). */
+  highlights?: { value: string; label: string }[];
   tech: string[];
   services: string[];
   tags: string[];
