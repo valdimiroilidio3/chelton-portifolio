@@ -186,6 +186,35 @@ function migrateProjects(c: Content): Content {
     };
   }
 
+  /* scrub de imagens remotas: capas/galerias apontavam para URLs de
+     origem dos sites (blobs, /media, /_next/image, icon-512) — o registo
+     passou a 100% ficheiros locais, por isso leva as imagens frescas.
+     Só os hosts conhecidos dos sites dos projetos são tocados (URLs de
+     terceiros — ex.: uploads do autor — ficam intactos). Idempotente. */
+  const OLD_REMOTE =
+    /^https:\/\/(hebbkx1anhila5yf\.public\.blob\.vercel-storage\.com|u6iolqisloymwmwg\.public\.blob\.vercel-storage\.com|sidmissa-beauty\.vercel\.app\/_next\/image|v0-lumera-solar\.vercel\.app\/media|v0-orbita-site\.vercel\.app|walkfashion\.runable\.site\/images|walkfintech\.vercel\.app\/icon-512)/;
+  const isOldRemote = (s?: string) => !!s && OLD_REMOTE.test(s);
+  const galleryIsOld = (p: Content["projects"][number]) =>
+    p.gallery.some((g) => isOldRemote(g.src)) ||
+    (p.gallery.length === 0 && isOldRemote(p.cover?.src));
+  const needsScrub = (p: Content["projects"][number]) =>
+    isOldRemote(p.cover?.src) || galleryIsOld(p);
+  if (out.projects.some(needsScrub)) {
+    out = {
+      ...out,
+      projects: out.projects.map((p) => {
+        if (!needsScrub(p)) return p;
+        const fresh = defaultContent.projects.find((q) => q.slug === p.slug);
+        if (!fresh) return p;
+        return {
+          ...p,
+          ...(isOldRemote(p.cover?.src) ? { cover: fresh.cover } : {}),
+          ...(galleryIsOld(p) ? { gallery: fresh.gallery } : {}),
+        };
+      }),
+    };
+  }
+
   return out;
 }
 

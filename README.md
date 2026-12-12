@@ -109,9 +109,10 @@ Para trocar o símbolo: substituir `assets/brand/chelton-mahoze-mark.svg` → `n
 - CMS local ao browser (não sincroniza entre dispositivos nem com a base de dados do site em produção).
 - Sem `og:image` (não existe imagem OG oficial neste repositório); `<html lang="en">` mantido como no
   original, embora o conteúdo esteja em português.
-- Taxas de câmbio indicativas em `src/data/pricing.ts`; imagens dos projetos **sem serviços externos de
-  captura** (thum.io removido): URLs de origem dos próprios sites + assets locais em `image-search/`,
-  captura opcional via Playwright (`npm run capture` → `src/assets/work/captures/`, com prioridade
-  automática no bundle) e fallback visual no `ProjectVisual` quando uma imagem não carrega.
+- Taxas de câmbio indicativas em `src/data/pricing.ts`; imagens dos projetos **100% locais, com
+  aspetos verificados** (thum.io removido): capturas originais do site cheltonm em `src/assets/work/`
+  (dimensões medidas nos ficheiros) + artes oficiais do walkfintech, captura opcional via Playwright
+  (`npm run capture` → `src/assets/work/captures/`, com prioridade automática no bundle) e fallback
+  visual no `ProjectVisual` quando uma imagem não carrega.
   Bundle principal ~554 kB (aviso do Vite; igual ao original).
 - `short_name` com 14 caracteres pode ser truncado em alguns launchers Android.

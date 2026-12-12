@@ -47,9 +47,6 @@ export interface Project {
   highlights?: { value: string; label: string }[];
 }
 
-const COVER = { w: 1600, h: 900 };
-const SHOT = { w: 1200, h: 900 };
-
 export const projects: Project[] = [
   {
     slug: "orbita",
@@ -73,8 +70,8 @@ export const projects: Project[] = [
       title: "Sites que trabalham pelo seu negócio.",
       action: "Iniciar um projeto",
     },
-    cover: { ...shots.orbita.cover, ...COVER },
-    gallery: shots.orbita.gallery.map((s) => ({ ...s, ...SHOT })),
+    cover: shots.orbita.cover,
+    gallery: shots.orbita.gallery,
     meta: {
       role: "Design & Desenvolvimento",
       type: "Conceito · Projeto pessoal",
@@ -129,8 +126,8 @@ export const projects: Project[] = [
       title: "Sérum hidratante com vitamina C.",
       action: "Adicionar ao cesto",
     },
-    cover: { ...shots.sidmissabeauty.cover, ...COVER },
-    gallery: shots.sidmissabeauty.gallery.map((s) => ({ ...s, ...SHOT })),
+    cover: shots.sidmissabeauty.cover,
+    gallery: shots.sidmissabeauty.gallery,
     meta: {
       role: "UI/UX Design · Front-end",
       type: "Conceito · Projeto pessoal",
@@ -184,8 +181,8 @@ export const projects: Project[] = [
       title: "Alimente a sua casa com a luz que já tem.",
       action: "Simular poupança",
     },
-    cover: { ...shots.lumera.cover, ...COVER },
-    gallery: shots.lumera.gallery.map((s) => ({ ...s, ...SHOT })),
+    cover: shots.lumera.cover,
+    gallery: shots.lumera.gallery,
     meta: {
       role: "UI/UX Design · Front-end",
       type: "Conceito · Projeto pessoal",
@@ -239,8 +236,8 @@ export const projects: Project[] = [
       title: "Football Lifestyle Culture.",
       action: "Ver coleção",
     },
-    cover: { ...shots.walk.cover, ...COVER },
-    gallery: shots.walk.gallery.map((s) => ({ ...s, ...SHOT })),
+    cover: shots.walk.cover,
+    gallery: shots.walk.gallery,
     meta: {
       role: "UI/UX Design · Art Direction",
       type: "Conceito · Projeto pessoal",
@@ -313,11 +310,11 @@ export const projects: Project[] = [
       title: "O teu dinheiro. O teu cartão.",
       action: "Obter o cartão",
     },
-    cover: { ...shots.walkfintech.cover, ...COVER },
-    /* Sem galeria: o site não publica screenshots fotográficos e não se
-       inventam capturas — o CaseStudy adapta-se (paleta apresentada
-       sozinha no bloco de design). */
-    gallery: shots.walkfintech.gallery.map((s) => ({ ...s, ...SHOT })),
+    cover: shots.walkfintech.cover,
+    /* Galeria com as artes oficiais do próprio produto (repo Walkfintech):
+       cartões, segurança e contas em quatro moedas — aspetos medidos nos
+       ficheiros. */
+    gallery: shots.walkfintech.gallery,
     meta: {
       role: "UI/UX Design · Art Direction",
       type: "Conceito · Projeto pessoal",

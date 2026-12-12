@@ -1,24 +1,45 @@
 /**
- * Imagens reais dos projetos — o fluxo já não depende de serviços
- * externos de captura (thum.io removido).
+ * Imagens reais dos projetos — 100% LOCAIS, sem serviços externos e
+ * sem aspetos por verificar (thum.io removido; nada depende da rede
+ * em runtime).
  *
  * Ordem de preferência:
  *  1. capturas locais com Playwright (`npm run capture` → `captures/`);
- *  2. imagens publicadas nos próprios sites (URLs de origem);
- *  3. assets locais confirmados neste repositório (`image-search/`).
+ *  2. capturas originais do site cheltonm — o site em produção que este
+ *     portefólio reproduz (repo `valdimiroilidio3/cheltonm`):
+ *     `<slug>-cover.webp` (1600×900) + `<slug>-01..03.webp` (1440×900);
+ *  3. artes oficiais do próprio walkfintech (repo `Walkfintech`).
  *
- * Contrato de captura: `<slug>-cover` e `<slug>-g0`…`<slug>-g2`
- * (png/jpg/jpeg/webp) em `captures/`. Existindo, têm prioridade sobre o
- * registo abaixo; o `alt` mantém-se o do registo — revê-lo depois de uma
- * captura real. Sem captura e sem imagem registada não se gera substituto:
- * a galeria fica simplesmente menor (o CaseStudy adapta-se) e o
- * ProjectVisual mostra um fallback claro se uma imagem não carregar.
+ * Todos os `w`/`h` abaixo foram medidos nos ficheiros (sharp) — os
+ * enquadramentos do CaseStudy (capa 16:9, g0 4:3, g1 4:5, g2 21:9)
+ * recortam objetos de dimensões conhecidas. Contrato de captura:
+ * `<slug>-cover` e `<slug>-g0`…`<slug>-gN` (png/jpg/jpeg/webp) em
+ * `captures/`, com prioridade sobre o registo; os `alt` mantêm-se os
+ * do registo — revê-los depois de capturas reais.
  */
 
-import w4lkCampaign from "../../../image-search/w4lk-walk-your-style-football-lifestyle--3.webp";
-import w4lkSneakers from "../../../image-search/w4lk-conjuntos-retro-jerseys-walkfashion-1.jpg";
+import lumera01 from "./lumera-01.webp";
+import lumera02 from "./lumera-02.webp";
+import lumera03 from "./lumera-03.webp";
+import lumeraCover from "./lumera-cover.webp";
+import orbita01 from "./orbita-01.webp";
+import orbita02 from "./orbita-02.webp";
+import orbita03 from "./orbita-03.webp";
+import orbitaCover from "./orbita-cover.webp";
+import sidmissa01 from "./sidmissa-01.webp";
+import sidmissa02 from "./sidmissa-02.webp";
+import sidmissa03 from "./sidmissa-03.webp";
+import sidmissaCover from "./sidmissa-cover.webp";
+import walkfintechCard from "./stage-2-card.webp";
+import walkfintechCoins from "./stage-2-multicurrency.png";
+import walkfintechShield from "./stage-3-shield-v2.png";
+import walkfintechHero from "./walk-hero-bg.jpg";
+import walk01 from "./walk-01.webp";
+import walk02 from "./walk-02.webp";
+import walk03 from "./walk-03.webp";
+import walkCover from "./walk-cover.webp";
 
-export type Shot = { src: string; alt: string };
+export type Shot = { src: string; alt: string; w: number; h: number };
 
 /** Capturas locais do Playwright, quando existem (glob vazio sem elas). */
 const captures = import.meta.glob("./captures/*.{png,jpg,jpeg,webp}", {
@@ -32,95 +53,156 @@ const capture = (name: string): string | undefined =>
   captures[`./captures/${name}.jpeg`] ??
   captures[`./captures/${name}.webp`];
 
-/** Captura local tem prioridade; caso contrário, a imagem real registada. */
+/** Captura local tem prioridade; caso contrário, o asset local registado. */
 const pick = (name: string, fallback: Shot): Shot => {
   const local = capture(name);
-  return local ? { src: local, alt: fallback.alt } : fallback;
+  return local
+    ? { src: local, alt: fallback.alt, w: fallback.w, h: fallback.h }
+    : fallback;
 };
 
-/* Registo de imagens reais: URL de origem do próprio site publicado ou
-   asset local confirmado no repositório. Nunca screenshots sintéticos. */
+/* Registo de imagens reais — todos os ficheiros vivem no repositório
+   (`src/assets/work/`), com dimensões medidas. */
 const ORIGIN = {
   orbita: {
     cover: {
-      src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-DWRuMnN0IIMlVwJRVBJp1n2MlbBQkE.png",
-      alt: "Cabeçalho do site ORBITA® — estúdio digital independente.",
+      src: orbitaCover,
+      alt: "Página inicial do site ORBITA — landing page escura com tipografia de grande escala.",
+      w: 1600,
+      h: 900,
     },
     gallery: [
       {
-        src: "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/0d31076c-0980-4b61-a538-f552a2021820-vCLBhIWQ495VBLV9Hy6LVk6tehhspr.png",
-        alt: "ORBITA® — interface visual do projeto Walk Card em destaque.",
+        src: orbita01,
+        alt: "Página inicial do site ORBITA — hero escuro com tipografia de grande escala.",
+        w: 1440,
+        h: 900,
+      },
+      {
+        src: orbita02,
+        alt: "Secção de projetos do site ORBITA, com lista editorial de trabalhos.",
+        w: 1440,
+        h: 900,
+      },
+      {
+        src: orbita03,
+        alt: "Tabela de preços do site ORBITA — planos e valores.",
+        w: 1440,
+        h: 900,
       },
     ],
   },
   sidmissabeauty: {
     cover: {
-      src: "https://sidmissa-beauty.vercel.app/_next/image?url=https%3A%2F%2Fhebbkx1anhila5yf.public.blob.vercel-storage.com%2FSaveClip.App_688406774_17934269715235241_8253931234758740846_n-FMXLVA88tDts8En9ZgWOo8FV2ZhnvU.jpg&w=3840&q=75",
-      alt: "Sidmissa Beauty — trabalho de manicure em destaque no cabeçalho.",
+      src: sidmissaCover,
+      alt: "Página inicial do site SIDMISSA BEAUTY.",
+      w: 1600,
+      h: 900,
     },
     gallery: [
       {
-        src: "https://sidmissa-beauty.vercel.app/_next/image?url=https%3A%2F%2Fhebbkx1anhila5yf.public.blob.vercel-storage.com%2FSaveClip.App_684989928_17934269724235241_2052698074586721870_n-2O0mYLjt7XLhkD3Yl6amblgk5BY5xZ.jpg&w=3840&q=75",
-        alt: "Unhas em tom nude — trabalho da Sidmissa Beauty.",
+        src: sidmissa01,
+        alt: "Página inicial do site SIDMISSA BEAUTY — hero com fotografia e tipografia serifada.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: "https://sidmissa-beauty.vercel.app/_next/image?url=https%3A%2F%2Fu6iolqisloymwmwg.public.blob.vercel-storage.com%2Fmedia%2F1787862973245-SaveClip.App_711583212_17938770357235241_2369831627592627310_n.jpg&w=3840&q=75",
-        alt: "Extensão de pestanas — portfólio Sidmissa Beauty.",
+        src: sidmissa02,
+        alt: "Galeria de trabalhos do site SIDMISSA BEAUTY, com filtros por serviço.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: "https://sidmissa-beauty.vercel.app/_next/image?url=https%3A%2F%2Fhebbkx1anhila5yf.public.blob.vercel-storage.com%2FSaveClip.App_688366486_17935537725235241_9211271423545038012_n-IrjPix7u5PEt6tnL23WRYKF1RhaOIy.jpg&w=3840&q=75",
-        alt: "Nail art — portfólio Sidmissa Beauty.",
+        src: sidmissa03,
+        alt: "Secção de informações e marcação do site SIDMISSA BEAUTY.",
+        w: 1440,
+        h: 900,
       },
     ],
   },
   lumera: {
     cover: {
-      src: "https://v0-lumera-solar.vercel.app/media/hero-aerial.jpg",
-      alt: "LUMÉRA — vista aérea de instalação solar em Portugal.",
+      src: lumeraCover,
+      alt: "Página inicial do site LUMERA — energia solar em Portugal.",
+      w: 1600,
+      h: 900,
     },
     gallery: [
       {
-        src: "https://v0-lumera-solar.vercel.app/media/sol-residencial.jpg",
-        alt: "Moradia portuguesa moderna com painéis solares ao amanhecer.",
+        src: lumera01,
+        alt: "Página inicial do site LUMERA — hero solar com tipografia de grande escala.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: "https://v0-lumera-solar.vercel.app/media/sol-empresa.jpg",
-        alt: "Cobertura de um armazém industrial coberta por painéis solares à hora dourada.",
+        src: lumera02,
+        alt: "Portfólio de projetos solares do site LUMERA, com imagens reais.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: "https://v0-lumera-solar.vercel.app/media/proj-aveiro.jpg",
-        alt: "Vista aérea de uma cobertura industrial coberta por filas de painéis solares.",
+        src: lumera03,
+        alt: "Secção de engenharia e diferenciais do site LUMERA.",
+        w: 1440,
+        h: 900,
       },
     ],
   },
   walk: {
     cover: {
-      src: "https://walkfashion.runable.site/images/hero-desktop-main.webp",
-      alt: "Hero do site W4LK — Football Lifestyle Culture com a nova coleção.",
+      src: walkCover,
+      alt: "Página inicial do site W4LK — hero Football Lifestyle Culture com a nova coleção.",
+      w: 1600,
+      h: 900,
     },
     gallery: [
       {
-        src: w4lkSneakers,
-        alt: "Sneakers WALK 1948 — produto da marca em fotografia oficial.",
+        src: walk01,
+        alt: "Hero noturno do site W4LK — campanha Football Lifestyle Culture.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: "https://walkfashion.runable.site/images/afro-essence-model.webp",
-        alt: "Imagem de campanha da W4LK — estilo urbano e cultura de futebol.",
+        src: walk02,
+        alt: "Secção Retro Legends do site W4LK — camisolas retro com corte moderno.",
+        w: 1440,
+        h: 900,
       },
       {
-        src: w4lkCampaign,
-        alt: "Passarela da Maputo Fashion Week — visual de moda moçambicana.",
+        src: walk03,
+        alt: "Secção Match Day Ready do site W4LK — campanha técnica, cultura e estilo.",
+        w: 1440,
+        h: 900,
       },
     ],
   },
   walkfintech: {
     cover: {
-      src: "https://walkfintech.vercel.app/icon-512.png",
-      alt: "Ícone oficial da WALK Fintech — identidade visual do produto.",
+      src: walkfintechHero,
+      alt: "WALK Fintech — cartão WALK em destaque no hero do site.",
+      w: 1376,
+      h: 768,
     },
-    // O site não publica screenshots fotográficos: a galeria fica vazia em
-    // vez de inventar capturas — o CaseStudy adapta-se a menos slots.
-    gallery: [],
+    gallery: [
+      {
+        src: walkfintechCard,
+        alt: "Cartões WALK — arte oficial dos formatos físico e virtual.",
+        w: 960,
+        h: 768,
+      },
+      {
+        src: walkfintechShield,
+        alt: "Segurança WALK — escudo de verificação, arte oficial do site.",
+        w: 1408,
+        h: 768,
+      },
+      {
+        src: walkfintechCoins,
+        alt: "Contas em quatro moedas — globo EUR, USD, GBP e MZN, arte oficial do site.",
+        w: 1408,
+        h: 768,
+      },
+    ],
   },
 };
 

@@ -10,9 +10,9 @@
  *
  * FALLBACK CLARO: sem Playwright, sem browser ou sem rede, o script
  * informa o motivo e termina sem tocar em nenhum asset — o site mantém
- * as imagens reais já registadas (URLs de origem dos próprios sites +
- * assets locais em `image-search/`). Nunca gera placeholders nem URLs
- * de captura de terceiros.
+ * as imagens reais já registadas (capturas originais do site cheltonm +
+ * artes oficiais do walkfintech, em `src/assets/work/`). Nunca gera
+ * placeholders nem URLs de captura de terceiros.
  *
  * Uso:
  *   npm run capture
@@ -32,7 +32,7 @@ const TARGETS = [
   { slug: "sidmissabeauty", url: "https://sidmissa-beauty.vercel.app/", gallery: 3 },
   { slug: "lumera", url: "https://v0-lumera-solar.vercel.app/", gallery: 3 },
   { slug: "walk", url: "https://walkfashion.runable.site/", gallery: 3 },
-  { slug: "walkfintech", url: "https://walkfintech.vercel.app/", gallery: 0 },
+  { slug: "walkfintech", url: "https://walkfintech.vercel.app/", gallery: 3 },
 ];
 
 const firstLine = (e) => String(e?.message ?? e).split("\n")[0];
@@ -42,7 +42,7 @@ function fallback(reason) {
   console.warn(`   Motivo: ${reason}`);
   console.warn("   Nenhum placeholder foi gerado e nenhum asset foi alterado.");
   console.warn("   O site continua a usar as imagens reais registadas em");
-  console.warn("   src/assets/work/index.ts (origem dos sites + image-search/).");
+  console.warn("   src/assets/work/index.ts (capturas locais + artes oficiais do produto).");
   console.warn("   Para capturar quando o ambiente permitir:");
   console.warn("     npm i -D playwright && npx playwright install chromium");
   console.warn("     npm run capture\n");
