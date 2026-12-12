@@ -194,7 +194,7 @@ export function CaseStudy() {
                 stagger={0.05}
                 duration={1.25}
                 lift
-                className="display block text-hero uppercase"
+                className="display block text-hero uppercase max-[520px]:text-[13vw]"
               />
             </h1>
 
@@ -205,7 +205,7 @@ export function CaseStudy() {
               </Reveal>
 
               <Reveal show={ready} delay={0.55} className="md:col-span-5 md:col-start-8">
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-[15px]">
+                <dl className="grid grid-cols-1 gap-x-6 gap-y-5 text-[15px] min-[440px]:grid-cols-2">
                   <div>
                     <dt className="eyebrow text-muted">{site.ui.role}</dt>
                     <dd className="mt-2">{project.meta.role}</dd>

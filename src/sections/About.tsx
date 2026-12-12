@@ -42,7 +42,7 @@ export function About() {
               text={site.about.headline[1]}
               stagger={0.02}
               delay={0.25}
-              className="display-md block text-huge text-muted"
+              className="display-md mt-3 block text-huge text-muted md:mt-5"
             />
           </h2>
 
