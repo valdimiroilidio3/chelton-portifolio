@@ -55,9 +55,6 @@ export function HomepagePanel() {
             <Field label="Descrição">
               <Textarea value={s.hero.sub} onChange={(e) => patchSite({ hero: { ...s.hero, sub: e.target.value } })} />
             </Field>
-            <Field label="Metadata">
-              <Input value={s.hero.meta} onChange={(e) => patchSite({ hero: { ...s.hero, meta: e.target.value } })} />
-            </Field>
             <ImagePicker
               label="Imagem de fundo"
               value={s.hero.image}

@@ -9,7 +9,6 @@ import {
 import { useEffect, useRef, type PointerEvent } from "react";
 import { ArrowDown } from "lucide-react";
 import heroMobile from "@/assets/hero-mobile.webp";
-import { BrandMark } from "@/components/BrandMark";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { Magnetic } from "@/components/Magnetic";
 import { Reveal } from "@/components/Reveal";
@@ -217,28 +216,21 @@ export function Hero() {
 
           {/* Rail inferior assimétrico — leitura à esquerda, acções à direita */}
           <div className="mt-9 grid grid-cols-1 items-end gap-7 md:mt-12 md:grid-cols-12 md:gap-8">
-            <div className="md:col-span-6 lg:col-span-5">
-              <Reveal show delay={0.7} y={20}>
-                <p
-                  className={cn(
-                    "body-lg max-w-[38ch]",
-                    ink ? "text-[#123a66]/85" : "text-white/85",
-                  )}
-                >
-                  {site.hero.sub}
-                </p>
-              </Reveal>
-              <Reveal show delay={0.88} y={14} className="mt-4">
-                <span
-                  className={cn(
-                    "eyebrow",
-                    ink ? "text-[#123a66]/60" : "text-white/60",
-                  )}
-                >
-                  {site.hero.meta}
-                </span>
-              </Reveal>
-            </div>
+            <Reveal
+              show
+              delay={0.7}
+              y={20}
+              className="md:col-span-6 lg:col-span-5"
+            >
+              <p
+                className={cn(
+                  "body-lg max-w-[38ch]",
+                  ink ? "text-[#123a66]/85" : "text-white/85",
+                )}
+              >
+                {site.hero.sub}
+              </p>
+            </Reveal>
 
             <Reveal
               show
@@ -281,27 +273,6 @@ export function Hero() {
           </div>
         </div>
       </motion.div>
-
-      {/* Marca fantasma — elemento distintivo da identidade no espaço
-          negativo superior (variação a tinta apenas; a placa fica limpa) */}
-      {ink && (
-        <motion.div
-          aria-hidden
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.55, duration: 1.5, ease: easeExpo }}
-          className="pointer-events-none absolute right-[7%] top-[22%] z-10 hidden lg:block"
-        >
-          <div className="hero-halo-float relative size-[176px] xl:size-[216px]">
-            <BrandMark className="size-full opacity-[0.16]" />
-            <div className="spin-slow absolute -inset-6 rounded-full border border-dashed border-[#0a2a52]/40" />
-            <div
-              className="spin-slow absolute -inset-[34px] rounded-full border border-[#0a2a52]/20"
-              style={{ animationDirection: "reverse", animationDuration: "95s" }}
-            />
-          </div>
-        </motion.div>
-      )}
 
       {/* Bottom rail: scroll hint — assenta quando a dobra já abriu */}
       <motion.div

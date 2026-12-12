@@ -96,13 +96,11 @@ function migrateDesign(c: Content): Content {
 const HERO_COPY_V1 = {
   headline: ["UI/UX", "Designer"],
   sub: "Desenho experiências digitais com curiosidade, intenção e movimento.",
-  meta: "Em Coimbra, Portugal · De Moçambique",
 };
 
 const HERO_COPY_V2 = {
   headline: ["Movimento", "com intenção."],
   sub: "Interfaces, identidades e experiências digitais.",
-  meta: "Coimbra, Portugal · Disponível para colaborações",
 };
 
 function migrateContent(c: Content): Content {
@@ -114,8 +112,7 @@ function migrateContent(c: Content): Content {
     const h = site.hero;
     const untouched =
       JSON.stringify(h.headline) === JSON.stringify(HERO_COPY_V1.headline) &&
-      h.sub === HERO_COPY_V1.sub &&
-      h.meta === HERO_COPY_V1.meta;
+      h.sub === HERO_COPY_V1.sub;
     site = {
       ...site,
       hero: {
@@ -124,7 +121,6 @@ function migrateContent(c: Content): Content {
           ? {
               headline: [...HERO_COPY_V2.headline],
               sub: HERO_COPY_V2.sub,
-              meta: HERO_COPY_V2.meta,
             }
           : null),
         copyVersion: 2,
