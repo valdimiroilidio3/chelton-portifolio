@@ -69,9 +69,24 @@ export function Pricing() {
 
         {/* Seletor de moeda — cápsula de vidro (glassmorphism em camadas) */}
         <Reveal delay={0.06} className="mt-9 flex justify-center md:mt-11">
-          <fieldset>
+          <fieldset className="relative">
             <legend className="sr-only">Selecionar moeda</legend>
-            <div className="glass-capsule flex items-center gap-0.5 rounded-full p-1 min-[440px]:gap-1">
+            {/*
+              Símbolos fantasma atrás do vidro: ficam nítidos fora da cápsula
+              e são pulverizados pelo blur dentro — a refração prova o vidro
+              (o backdrop-filter não tinha matéria sobre o fundo chapado).
+            */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 flex w-[calc(100%_+_44px)] max-w-[560px] -translate-x-1/2 -translate-y-1/2 items-center justify-between text-[clamp(22px,4.5vw,40px)] font-semibold leading-none text-fg/[0.12] min-[440px]:w-[calc(100%_+_96px)]"
+            >
+              <span>€</span>
+              <span>R$</span>
+              <span>$</span>
+              <span>MT</span>
+              <span>£</span>
+            </span>
+            <div className="glass-capsule flex items-center gap-1 rounded-full p-1.5">
               {currencies.map((c) => {
                 const isActive = c.code === active.code;
                 const labelRest = c.label.slice(c.code.length);
