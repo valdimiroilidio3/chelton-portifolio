@@ -6,6 +6,7 @@ import { Chars } from "@/components/SplitText";
 import { StartProjectDialog } from "@/components/StartProjectDialog";
 import { PillButton, SectionLabel } from "@/components/ui";
 import { currencies, formatPrice, pricing, type CurrencyCode } from "@/data/pricing";
+import { usePrefersReducedMotion } from "@/lib/hooks";
 import { easeExpo, springs, viewportOnce } from "@/lib/motion";
 import { cn } from "@/utils/cn";
 
@@ -36,6 +37,7 @@ export function Pricing() {
   const [dialog, setDialog] = useState(false);
   const [planName, setPlanName] = useState<string | null>(null);
   const active = currencies.find((c) => c.code === currency) ?? currencies[0];
+  const reduce = usePrefersReducedMotion();
 
   useEffect(() => {
     try {
@@ -65,34 +67,40 @@ export function Pricing() {
           </Reveal>
         </div>
 
-        {/* Seletor de moeda — interruptor segmentado (pílula deslizante) */}
+        {/* Seletor de moeda — cápsula de vidro (glassmorphism em camadas) */}
         <Reveal delay={0.06} className="mt-9 flex justify-center md:mt-11">
           <fieldset>
             <legend className="sr-only">Selecionar moeda</legend>
-            <div className="flex items-center gap-1 rounded-full border hairline bg-fg/[0.04] p-1">
+            <div className="glass-capsule flex items-center gap-0.5 rounded-full p-1 min-[440px]:gap-1">
               {currencies.map((c) => {
                 const isActive = c.code === active.code;
+                const labelRest = c.label.slice(c.code.length);
                 return (
-                  <button
+                  <motion.button
                     key={c.code}
                     type="button"
                     onClick={() => setCurrency(c.code)}
                     aria-pressed={isActive}
                     data-cursor="link"
+                    whileTap={reduce ? undefined : { scale: 0.97 }}
+                    transition={springs.snappy}
                     className={cn(
-                      "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
-                      isActive ? "text-bg" : "text-muted hover:text-fg",
+                      "relative whitespace-nowrap rounded-full px-2 py-2 text-[12px] font-medium transition-colors duration-200 min-[440px]:px-2.5 min-[440px]:text-[13px]",
+                      isActive ? "text-fg" : "text-muted hover:bg-white/40 hover:text-fg",
                     )}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="currency-chip"
-                        className="absolute inset-0 -z-10 rounded-full bg-fg"
-                        transition={springs.snappy}
-                      />
+                        transition={reduce ? { duration: 0 } : springs.snappy}
+                        className="absolute inset-0 -z-10"
+                      >
+                        <span className="glass-chip absolute inset-0" />
+                      </motion.span>
                     )}
-                    {c.label}
-                  </button>
+                    <span>{c.code}</span>
+                    {labelRest && <span className="max-[439px]:hidden">{labelRest}</span>}
+                  </motion.button>
                 );
               })}
             </div>
