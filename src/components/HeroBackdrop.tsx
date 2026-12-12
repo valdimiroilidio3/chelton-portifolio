@@ -28,6 +28,14 @@ import { useFinePointer, usePrefersReducedMotion } from "@/lib/hooks";
  *
  * Star/halo anchors are measured on the source canvas and mapped through the
  * object-cover crop on every resize, so the effects stay locked to the art.
+ *
+ * Living gaze — the artwork is a single flat raster, so the eyes are driven
+ * by composition, not geometry: a feathered window over the middle angel's
+ * eyes contains a duplicate of the photo that slides a few pixels toward the
+ * cursor (iris), while the window itself rides a fifth of that motion (lids).
+ * The sensor is hero-relative, desktop-only (hover + fine pointer), with a
+ * central dead zone, smoothstep ramp and gradual return to neutral; springs
+ * feed GPU transforms only — no React state, no layout reads per move.
  */
 
 /** Natural size of the artwork — anchors are fractions of this canvas. */
@@ -97,24 +105,91 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
     return () => ro.disconnect();
   }, []);
 
-  /* Pointer — normalised, slow springs feed tilt + per-plane parallax */
+  /* Pointer — normalised to the HERO box; slow springs feed tilt + parallax */
+  const rootRef = useRef<HTMLDivElement>(null);
   const nx = useMotionValue(0);
   const ny = useMotionValue(0);
   const sx = useSpring(nx, { stiffness: 45, damping: 18, mass: 1.6 });
   const sy = useSpring(ny, { stiffness: 45, damping: 18, mass: 1.6 });
-  /* Gaze — quicker, livelier springs so the eyes dart before the scene settles */
-  const gx = useSpring(nx, { stiffness: 110, damping: 15, mass: 0.9 });
-  const gy = useSpring(ny, { stiffness: 110, damping: 15, mass: 0.9 });
+  /* Gaze — near-critical damping (ζ≈0.95): soft organic lag, no overshoot,
+     no jitter. Quicker than the scene springs so the look lands first. */
+  const gx = useSpring(nx, { stiffness: 100, damping: 19, mass: 1 });
+  const gy = useSpring(ny, { stiffness: 100, damping: 19, mass: 1 });
+  /* Iris slide inside the orbits — bounded to ±6px / ±4px, comfortably
+     inside the feathered window's solid core: never leaves the socket */
   const eyeX = useTransform(gx, (v) => v * 12);
   const eyeY = useTransform(gy, (v) => v * 8);
+  /* Lids + surrounding shadow follow a fifth of the gaze — an extremely
+     subtle second depth plane; the window travels with its content, so the
+     seam stress at the feather is unchanged from the static-window case */
+  const lidX = useTransform(gx, (v) => v * 2.4);
+  const lidY = useTransform(gy, (v) => v * 1.6);
+
+  /*
+   * Cursor sensor — hero-relative, desktop only (hover + fine pointer).
+   * The hero box is cached (measured on mount / resize / scroll), so the
+   * move handler is pure arithmetic: no layout reads, no React state —
+   * motion values feed springs (rAF) that drive GPU transforms.
+   *
+   * · central dead zone + smoothstep ramp → the gaze rests at the centre
+   *   with zero-slope entry (no nervous micro-motion), monotonic at any
+   *   cursor speed
+   * · outside the hero, or hero scrolled away → targets return to 0 and
+   *   the springs bring the eyes gradually back to neutral
+   * · leaving the document (pointerout without relatedTarget) → neutral
+   */
   useEffect(() => {
     if (!fine || reduce) return;
+    const root = rootRef.current;
+    if (!root) return;
+    let rect = { x: 0, y: 0, w: 0, h: 0 };
+    const measure = () => {
+      const r = root.getBoundingClientRect();
+      rect = { x: r.left, y: r.top, w: r.width, h: r.height };
+    };
+    measure();
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("scroll", measure, { passive: true });
+
+    const DEAD = 0.16;
+    const shape = (t: number) => {
+      const a = Math.abs(t);
+      if (a <= DEAD) return 0;
+      const u = Math.min(1, (a - DEAD) / (1 - DEAD));
+      return (t < 0 ? -1 : 1) * u * u * (3 - 2 * u) * 0.5;
+    };
+    const neutral = () => {
+      nx.set(0);
+      ny.set(0);
+    };
     const onMove = (e: PointerEvent) => {
-      nx.set(e.clientX / window.innerWidth - 0.5);
-      ny.set(e.clientY / window.innerHeight - 0.5);
+      const vh = window.innerHeight;
+      const outside =
+        !rect.w ||
+        e.clientX < rect.x ||
+        e.clientX > rect.x + rect.w ||
+        e.clientY < rect.y ||
+        e.clientY > rect.y + rect.h ||
+        rect.y > vh ||
+        rect.y + rect.h < 0;
+      if (outside) {
+        neutral();
+        return;
+      }
+      nx.set(shape(((e.clientX - rect.x) / rect.w) * 2 - 1));
+      ny.set(shape(((e.clientY - rect.y) / rect.h) * 2 - 1));
+    };
+    const onOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) neutral();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => window.removeEventListener("pointermove", onMove);
+    document.addEventListener("pointerout", onOut, { passive: true });
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
+      window.removeEventListener("pointermove", onMove);
+      document.removeEventListener("pointerout", onOut);
+    };
   }, [fine, reduce, nx, ny]);
 
   const rotateX = useTransform(sy, [-0.5, 0.5], [2, -2]);
@@ -215,6 +290,7 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
 
   return (
     <div
+      ref={rootRef}
       aria-hidden
       className="pointer-events-none absolute inset-0 overflow-hidden"
     >
@@ -286,11 +362,13 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
                 <>
                   {/* Living gaze — a feathered window over the middle angel's
                       eyes; the artwork inside slides toward the pointer */}
-                  <div
+                  <motion.div
                     className="absolute inset-0"
                     style={{
                       maskImage: anchors.eyeMask,
                       WebkitMaskImage: anchors.eyeMask,
+                      x: lidX,
+                      y: lidY,
                     }}
                   >
                     <motion.img
@@ -300,7 +378,7 @@ export function HeroBackdrop({ progress }: { progress: MotionValue<number> }) {
                       className="h-full w-full object-cover"
                       style={{ x: eyeX, y: eyeY }}
                     />
-                  </div>
+                  </motion.div>
 
                   {/* Light rays fanning down from the star */}
                   {[-1, 1].map((dir) => (
