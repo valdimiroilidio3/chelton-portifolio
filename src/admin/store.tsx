@@ -103,6 +103,25 @@ const HERO_COPY_V2 = {
   sub: "Interfaces, identidades e experiências digitais.",
 };
 
+/* ── v2 dos projetos — o projeto `walk` era narrativa de fintech; a
+ * marca real é a W4LK — Walk Your Style (moda urbana moçambicana e
+ * cultura de futebol, ver walkfashion.runable.site). Substitui o projeto
+ * apenas enquanto o conteúdo guardado ainda for o default antigo de
+ * fintech; textos já corrigidos pelo autor são preservados. Corrige
+ * também `description`, derivada do overview. */
+function migrateProjects(c: Content): Content {
+  const i = c.projects.findIndex((p) => p.slug === "walk");
+  if (i < 0) return c;
+  const p = c.projects[i];
+  const fintech = (s?: string) => !!s && /fintech|financeir|fronteiras/i.test(s);
+  const stale =
+    p.title === "WALK" || fintech(p.category) || fintech(p.summary) || fintech(p.description);
+  if (!stale) return c;
+  const fresh = defaultContent.projects.find((q) => q.slug === "walk");
+  if (!fresh) return c;
+  return { ...c, projects: c.projects.map((q, idx) => (idx === i ? fresh : q)) };
+}
+
 function migrateContent(c: Content): Content {
   let site = c.site;
 
@@ -168,7 +187,8 @@ function migrateContent(c: Content): Content {
     };
   }
 
-  return site === c.site ? c : { ...c, site };
+  const next = site === c.site ? c : { ...c, site };
+  return migrateProjects(next);
 }
 
 export function ContentProvider({ children }: { children: ReactNode }) {
