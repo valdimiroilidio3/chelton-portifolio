@@ -22,4 +22,5 @@ export const shots = {
   sidmissabeauty: projectShots("sidmissa", "https://sidmissa-beauty.vercel.app/"),
   lumera: projectShots("lumera", "https://v0-lumera-solar.vercel.app/"),
   walk: projectShots("walk", "https://walkfashion.runable.site/"),
+  walkfintech: projectShots("walkfintech", "https://walkfintech.vercel.app/"),
 } as const;
