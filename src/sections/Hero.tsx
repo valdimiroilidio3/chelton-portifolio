@@ -178,16 +178,7 @@ export function Hero() {
         <div className="mx-auto w-full max-w-[1400px]">
           {/* Identidade como título: nome + função, escala editorial */}
           <div className="relative w-fit max-w-full">
-            <h1
-              className={cn(
-                "display text-hero",
-                /* <520px: "Chelton Mahoze" mede 6.95em — 64px min rebentava
-                   (máx. 48px a 375px); 12vw mantém as duas linhas em qualquer
-                   telemóvel. >=521px: text-hero (clamp 64→180) cabe sempre. */
-                "max-[520px]:text-[12vw]",
-                ink && "text-[#08284f]",
-              )}
-            >
+            <h1 className={cn("display", ink && "text-[#08284f]")}>
               {site.hero.headline.map((line, i) => (
                 <Chars
                   key={line}
@@ -198,7 +189,17 @@ export function Hero() {
                   stagger={0.045}
                   duration={1.2}
                   lift
-                  className="block"
+                  className={cn(
+                    "block",
+                    /* Hierarquia das linhas: a 1.ª é o título dominante;
+                       as restantes (função) são claramente menores e ficam
+                       separadas por baixo. <520px: "Chelton Mahoze" mede
+                       6.95em — 12vw mantém as duas linhas em qualquer
+                       telemóvel; >=521px: text-hero (clamp 64→180) cabe. */
+                    i === 0
+                      ? "text-hero max-[520px]:text-[12vw]"
+                      : "mt-4 text-[clamp(26px,6.5vw,76px)] md:mt-8",
+                  )}
                 />
               ))}
             </h1>

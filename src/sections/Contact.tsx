@@ -124,13 +124,21 @@ export function Contact() {
             </div>
 
             <h2 id="contact-title" className="mt-14 md:mt-24">
-              <Chars as="span" text={site.contact.headline[0]} stagger={0.03} className="display block text-hero" lift />
+              {/* Linhas separadas (leading 0.9 colava) + escala ajustada
+                  <520px para o título não rebentar em muitas linhas */}
+              <Chars
+                as="span"
+                text={site.contact.headline[0]}
+                stagger={0.03}
+                className="display block text-hero max-[520px]:text-[13vw]"
+                lift
+              />
               <Chars
                 as="span"
                 text={site.contact.headline[1]}
                 stagger={0.022}
                 delay={0.3}
-                className="display block text-hero text-white/40"
+                className="display mt-3 block text-hero max-[520px]:text-[13vw] text-white/40 md:mt-6"
               />
             </h2>
 
