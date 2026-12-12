@@ -23,8 +23,13 @@ function readCurrency(): CurrencyCode {
 }
 
 /**
- * Planos e preços com conversão de moeda em tempo real. O plano destacado
- * usa a superfície escura do design system (bg-fg / text-bg).
+ * Planos e preços com conversão de moeda em tempo real.
+ *
+ * Apresentação seguindo a referência: cabeçalho centrado, seletor de moeda
+ * em formato de interruptor segmentado (pista com pílula deslizante) e
+ * cartões flutuantes de cantos generosos — o plano recomendado usa a
+ * superfície escura do design system e é elevado acima/abaixo dos restantes
+ * (md:-my-5), como no original.
  */
 export function Pricing() {
   const [currency, setCurrency] = useState<CurrencyCode>(readCurrency);
@@ -50,20 +55,21 @@ export function Pricing() {
       <div className="mx-auto max-w-[1400px]">
         <SectionLabel right={pricing.right}>{pricing.label}</SectionLabel>
 
-        <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-12">
-          <h2 id="pricing-title" className="md:col-span-7">
+        {/* Cabeçalho centrado */}
+        <div className="mx-auto mt-10 max-w-[900px] text-center md:mt-16">
+          <h2 id="pricing-title">
             <Chars as="span" text={pricing.title} stagger={0.018} className="display-md block text-huge" lift />
           </h2>
-          <Reveal delay={0.1} className="md:col-span-4 md:col-start-9 md:self-end">
-            <p className="body-lg max-w-[36ch] text-muted">{pricing.subtitle}</p>
+          <Reveal delay={0.1}>
+            <p className="body-lg mx-auto mt-5 max-w-[54ch] text-muted">{pricing.subtitle}</p>
           </Reveal>
         </div>
 
-        {/* Seletor de moeda */}
-        <Reveal delay={0.05} className="mt-10 md:mt-14">
+        {/* Seletor de moeda — interruptor segmentado (pílula deslizante) */}
+        <Reveal delay={0.06} className="mt-9 flex justify-center md:mt-11">
           <fieldset>
-            <legend className="eyebrow mb-3 text-muted">💱 {pricing.currencyLabel}</legend>
-            <div className="flex flex-wrap gap-2">
+            <legend className="sr-only">Selecionar moeda</legend>
+            <div className="flex items-center gap-1 rounded-full border hairline bg-fg/[0.04] p-1">
               {currencies.map((c) => {
                 const isActive = c.code === active.code;
                 return (
@@ -74,8 +80,8 @@ export function Pricing() {
                     aria-pressed={isActive}
                     data-cursor="link"
                     className={cn(
-                      "relative rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
-                      isActive ? "border-fg text-bg" : "hairline text-muted hover:text-fg",
+                      "relative rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
+                      isActive ? "text-bg" : "text-muted hover:text-fg",
                     )}
                   >
                     {isActive && (
@@ -95,7 +101,7 @@ export function Pricing() {
 
         {/* Planos */}
         <motion.div
-          className="mt-10 grid gap-4 md:mt-14 md:grid-cols-3 md:gap-5"
+          className="mt-10 grid gap-4 md:mt-16 md:grid-cols-3 md:gap-6"
           initial="hidden"
           whileInView="show"
           viewport={viewportOnce}
@@ -110,38 +116,40 @@ export function Pricing() {
                   hidden: { opacity: 0, y: 24 },
                   show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: easeExpo } },
                 }}
+                whileHover={{ y: -6, transition: { duration: 0.5, ease: easeExpo } }}
                 className={cn(
-                  "grain relative flex flex-col overflow-hidden rounded-[10px] border p-7 md:p-9",
-                  dark ? "border-fg bg-fg text-bg" : "hairline bg-bg text-fg",
+                  "grain relative flex flex-col overflow-hidden rounded-[20px] p-7 transition-shadow duration-500 md:p-9",
+                  dark
+                    ? "bg-fg text-bg shadow-[0_28px_64px_-28px_rgba(17,17,17,0.5)] md:-my-5"
+                    : "bg-white text-fg shadow-[0_1px_2px_rgba(17,17,17,0.04),0_16px_40px_-16px_rgba(17,17,17,0.14)] hover:shadow-[0_2px_4px_rgba(17,17,17,0.05),0_28px_56px_-20px_rgba(17,17,17,0.2)]",
                 )}
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  {plan.badge && (
+                {/* Distintivo do plano */}
+                {plan.badge && (
+                  <div>
                     <span
                       className={cn(
-                        "eyebrow rounded-full border px-3 py-1.5",
-                        dark ? "border-white/20 text-white/80" : "hairline text-muted",
+                        "eyebrow inline-flex items-center gap-2 rounded-full px-3 py-1.5",
+                        dark ? "bg-accent text-white" : "hairline border text-muted",
                       )}
                     >
+                      {dark && (
+                        <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-white" />
+                      )}
                       {plan.badge}
                     </span>
-                  )}
-                  {plan.recommended && (
-                    <span className="eyebrow inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-white">
-                      <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                      Recomendado
-                    </span>
-                  )}
-                </div>
+                  </div>
+                )}
 
-                <h3 className="display-md mt-7 text-[clamp(26px,2.4vw,36px)] leading-[1.02] tracking-[-0.03em]">
+                <h3 className="display-md mt-6 text-[clamp(24px,2vw,30px)] leading-[1.05] tracking-[-0.03em]">
                   {plan.title}
                 </h3>
-                <p className={cn("mt-4 text-[15px] leading-relaxed", dark ? "text-white/60" : "text-muted")}>
+                <p className={cn("mt-3 text-[14.5px] leading-relaxed", dark ? "text-white/60" : "text-muted")}>
                   {plan.description}
                 </p>
 
-                <div className="mt-8 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                {/* Preço */}
+                <div className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className={cn("eyebrow", dark ? "text-white/50" : "text-muted")}>{plan.priceLabel}</span>
                   <motion.span
                     key={active.code}
@@ -154,36 +162,43 @@ export function Pricing() {
                   </motion.span>
                 </div>
 
-                <ul className="mt-8 flex flex-col gap-3">
-                  {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-3 text-[15px] leading-snug">
-                      <span
-                        className={cn(
-                          "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
-                          dark ? "bg-white/12 text-bg" : "bg-fg/[0.07] text-fg",
-                        )}
-                      >
-                        <Check size={12} strokeWidth={2.25} />
-                      </span>
-                      <span className={dark ? "text-white/85" : "text-fg/90"}>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-auto pt-9">
+                {/* CTA — depois do preço, como na referência */}
+                <div className="mt-7">
                   <PillButton tone={dark ? "light" : "dark"} onClick={() => openDialog(plan.title)} className="w-full justify-center">
                     {plan.cta}
                   </PillButton>
+                </div>
+
+                {/* Incluído */}
+                <div className={cn("mt-8 border-t pt-6", dark ? "border-white/10" : "hairline")}>
+                  <p className={cn("text-[13px] font-semibold tracking-[-0.01em]", dark ? "text-white/70" : "text-fg")}>
+                    Incluído
+                  </p>
+                  <ul className="mt-4 flex flex-col gap-3">
+                    {plan.features.map((f) => (
+                      <li key={f} className="flex items-start gap-3 text-[14.5px] leading-snug">
+                        <span
+                          className={cn(
+                            "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                            dark ? "border-white/25 text-white/85" : "hairline text-fg/70",
+                          )}
+                        >
+                          <Check size={11} strokeWidth={2} />
+                        </span>
+                        <span className={dark ? "text-white/85" : "text-fg/90"}>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </motion.article>
             );
           })}
         </motion.div>
 
-        <Reveal className="mt-8 md:mt-10">
-          <ul className="flex flex-col gap-2 text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+        <Reveal className="mt-10 md:mt-14">
+          <ul className="flex flex-col items-center gap-2 text-muted sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-4">
             {pricing.notes.map((n, i) => (
-              <li key={n} className="eyebrow flex items-center gap-4">
+              <li key={n} className="eyebrow flex items-center justify-center gap-4">
                 {i > 0 && <span aria-hidden className="hidden h-1.5 w-1.5 rounded-full bg-accent sm:inline-block" />}
                 <span>{n}</span>
               </li>
