@@ -245,7 +245,6 @@ export interface SiteContent {
   hero: {
     headline: string[];
     sub: string;
-    meta: string;
     /** Versão da redacção do hero (v3 actual) — ver `migrateContent` */
     copyVersion?: number;
     scrollLabel: string;

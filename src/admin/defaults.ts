@@ -47,7 +47,6 @@ const site: SiteContent = {
   hero: {
     headline: [...seedSite.hero.headline],
     sub: seedSite.hero.sub,
-    meta: seedSite.hero.meta,
     scrollLabel: seedSite.hero.scrollLabel,
     image: heroMobile,
     imageVersion: 2,

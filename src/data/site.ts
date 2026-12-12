@@ -29,7 +29,6 @@ export const site = {
   hero: {
     headline: ["Chelton Mahoze", "UI/UX DESIGNER"],
     sub: "Interfaces, identidades e experiências digitais.",
-    meta: "Coimbra, Portugal · Disponível para colaborações",
     scrollLabel: "Scroll",
   },
 
