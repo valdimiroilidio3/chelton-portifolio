@@ -244,9 +244,47 @@ export function CaseStudy() {
               eager
               parallax={0.05}
             />
-</motion.div>
+            </motion.div>
           </div>
         </div>
+
+        {/* Impacto — statement editorial + destaques do produto.
+            Campo-gated: só renderiza quando o projeto define
+            `statement`/`highlights`; os restantes casos de estudo
+            mantêm exatamente o render atual. */}
+        {(project.statement || (project.highlights?.length ?? 0) > 0) && (
+          <section className="grain relative mt-16 overflow-hidden bg-fg text-bg md:mt-24">
+            <div className="gutter mx-auto max-w-[1400px] py-20 md:py-28">
+              {project.statement && (
+                <Chars
+                  as="span"
+                  text={project.statement}
+                  className="display block max-w-[17ch] text-[clamp(34px,5.5vw,84px)] leading-[1.04] tracking-[-0.03em]"
+                />
+              )}
+              {project.highlights && project.highlights.length > 0 && (
+                <div
+                  className={`grid gap-8 md:grid-cols-3${
+                    project.statement ? " mt-14 border-t border-white/15 pt-10 md:mt-20" : ""
+                  }`}
+                >
+                  {project.highlights.map((h, i) => (
+                    <Reveal key={h.label} delay={0.12 + i * 0.08}>
+                      <div className="flex flex-col gap-2.5">
+                        <span className="display-md text-[clamp(40px,5vw,72px)] leading-none tracking-[-0.04em] tabular-nums">
+                          {h.value}
+                        </span>
+                        <span className="max-w-[30ch] text-[14px] leading-snug text-white/60">
+                          {h.label}
+                        </span>
+                      </div>
+                    </Reveal>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         <div className="mt-20 md:mt-32">
           <Block index="01" label={site.ui.studyLabels.overview}>
