@@ -103,23 +103,43 @@ const HERO_COPY_V2 = {
   sub: "Interfaces, identidades e experiências digitais.",
 };
 
-/* ── v2 dos projetos — o projeto `walk` era narrativa de fintech; a
- * marca real é a W4LK — Walk Your Style (moda urbana moçambicana e
- * cultura de futebol, ver walkfashion.runable.site). Substitui o projeto
- * apenas enquanto o conteúdo guardado ainda for o default antigo de
- * fintech; textos já corrigidos pelo autor são preservados. Corrige
- * também `description`, derivada do overview. */
+/* ── Migrações da lista de projetos ─────────────────────────────────
+ * 1) o projeto `walk` era narrativa de fintech; a marca real é a
+ *    W4LK — Walk Your Style (moda urbana moçambicana, ver
+ *    walkfashion.runable.site). Substitui apenas enquanto o conteúdo
+ *    guardado ainda for o default antigo de fintech; textos já
+ *    corrigidos pelo autor são preservados.
+ * 2) anexa o projeto WALK Fintech (05, walkfintech.vercel.app) a quem
+ *    tem conteúdo guardado anterior — `version` marca a semente feita,
+ *    para que quem eliminar o projeto no admin não o veja reanexado. */
 function migrateProjects(c: Content): Content {
-  const i = c.projects.findIndex((p) => p.slug === "walk");
-  if (i < 0) return c;
-  const p = c.projects[i];
-  const fintech = (s?: string) => !!s && /fintech|financeir|fronteiras/i.test(s);
-  const stale =
-    p.title === "WALK" || fintech(p.category) || fintech(p.summary) || fintech(p.description);
-  if (!stale) return c;
-  const fresh = defaultContent.projects.find((q) => q.slug === "walk");
-  if (!fresh) return c;
-  return { ...c, projects: c.projects.map((q, idx) => (idx === i ? fresh : q)) };
+  let out = c;
+
+  const i = out.projects.findIndex((p) => p.slug === "walk");
+  if (i >= 0) {
+    const p = out.projects[i];
+    const fintech = (s?: string) => !!s && /fintech|financeir|fronteiras/i.test(s);
+    const stale =
+      p.title === "WALK" ||
+      fintech(p.category) ||
+      fintech(p.summary) ||
+      fintech(p.description);
+    if (stale) {
+      const fresh = defaultContent.projects.find((q) => q.slug === "walk");
+      if (fresh) out = { ...out, projects: out.projects.map((q, idx) => (idx === i ? fresh : q)) };
+    }
+  }
+
+  if ((out.version ?? 1) < 2) {
+    if (out.projects.some((p) => p.slug === "walkfintech")) {
+      out = { ...out, version: 2 };
+    } else {
+      const fresh = defaultContent.projects.find((q) => q.slug === "walkfintech");
+      if (fresh) out = { ...out, projects: [...out.projects, fresh], version: 2 };
+    }
+  }
+
+  return out;
 }
 
 function migrateContent(c: Content): Content {

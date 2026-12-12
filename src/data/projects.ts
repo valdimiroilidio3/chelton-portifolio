@@ -303,6 +303,84 @@ export const projects: Project[] = [
       ],
     },
   },
+  {
+    slug: "walkfintech",
+    index: "05",
+    title: "WALK Fintech",
+    category: "Fintech / Produto / UI/UX",
+    year: "2026",
+    url: "https://walkfintech.vercel.app/",
+    summary:
+      "O teu dinheiro, ao teu ritmo — contas em EUR, USD, GBP e MZN, cartão WALK e movimentos com ledger auditável, em ambiente de demonstração.",
+    layout: "full",
+    objectPosition: "center 35%",
+    tone: "light",
+    palette: [
+      { name: "Carvão", hex: "#111111" },
+      { name: "Névoa", hex: "#E8E8E6" },
+      { name: "Osso", hex: "#F5F5F2" },
+    ],
+    fragment: {
+      kicker: "WALK Fintech",
+      title: "O teu dinheiro. O teu cartão.",
+      action: "Obter o cartão",
+    },
+    cover: {
+      src: shots.walkfintech.cover,
+      alt: "Landing page da WALK Fintech — O teu dinheiro. O teu cartão. O teu controlo.",
+      ...COVER,
+    },
+    gallery: [
+      {
+        src: shots.walkfintech.shots[0],
+        alt: "Captura da landing da WALK Fintech — proposta de valor e cartões.",
+        ...SHOT,
+      },
+      {
+        src: shots.walkfintech.shots[1],
+        alt: "Captura da landing da WALK Fintech — contas multimoeda e controlo do cartão.",
+        ...SHOT,
+      },
+      {
+        src: shots.walkfintech.shots[2],
+        alt: "Captura da landing da WALK Fintech — app demonstrativa e criação de conta.",
+        ...SHOT,
+      },
+    ],
+    meta: {
+      role: "UI/UX Design · Art Direction",
+      type: "Conceito · Projeto pessoal",
+      stack: ["Figma", "React", "Tailwind CSS", "GSAP"],
+    },
+    study: {
+      overview: [
+        "A WALK é uma plataforma financeira em modo de demonstração — contas multimoeda, cartões e movimentos reunidos numa única app, desenhada para o dia a dia sem atrito visual nem operações escondidas.",
+        "A transparência é o princípio do produto: saldos em EUR, USD, GBP e MZN, cartão físico, virtual ou descartável e um ledger de dupla entrada que mostra cada movimento.",
+      ],
+      problem: [
+        "As interfaces financeiras costumam ou esconder a informação atrás de menus, ou exibi-la com barulho demais. O desafio da WALK foi tornar operações complexas — moedas, cartões, limites e sessões — legíveis à primeira vista, sem perder o rigore de um sistema com contabilidade de dupla entrada.",
+      ],
+      approach: [
+        "Estruturei a experiência em torno do controlo: aceder à conta, criar e gerir o cartão e acompanhar cada movimento. O percurso de três passos — registo com PIN, carregamento e criação do cartão, acompanhamento na app — segue exatamente o caminho real da plataforma.",
+        "A landing conduz à aplicação: cada secção termina num caminho concreto — abrir conta, testar a demo ou configurar o cartão — e o modo de demonstração é assumido em voz alta, não escondido.",
+      ],
+      design: [
+        "A abertura — «O teu dinheiro. O teu cartão. O teu controlo.» — resume a proposta em três frases curtas, com o cartão como objeto gráfico central.",
+        "O cartão é renderizado como artefacto físico — números, titular, validade e selo WALK PREMIUM — e repetido como sistema visual por toda a página.",
+        "Arquitetura em tipografia técnica: moedas, formatos e ledger apresentados como estatísticas para dar peso à infraestrutura sem recorrer a jargão.",
+        "Demonstração interativa da app embutida na própria landing — carteira multimoeda e análise de movimentos com valores claramente ilustrativos.",
+      ],
+      interaction: [
+        "Controlo de cartão interativo: alternar entre formato físico, virtual e descartável, ajustar o limite mensal e testar o congelamento com reflexo instantâneo.",
+        "App demo com abas de Carteira e Análise — trocar entre EUR, USD, GBP e MZN atualiza saldo e cartão.",
+        "Segurança explicada com mecanismos verificáveis: sessões HttpOnly revogáveis, PIN validado no servidor, WebAuthn opcional e verificação de e-mail por código.",
+        "FAQ e secção regulamentar que assumem o ambiente DEMO — saldos e movimentos ilustrativos, sem movimentação financeira real.",
+      ],
+      result: [
+        "O resultado é uma plataforma financeira que se apresenta com honestidade — demonstração assumida, segurança descrita ao detalhe e um produto que se pode experimentar antes de se inscrever.",
+      ],
+    },
+  },
 ];
 
 export const getProject = (slug?: string) =>
