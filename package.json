@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "icons": "node scripts/generate-icons.mjs",
-    "test": "node scripts/validate-icons.mjs"
+    "test": "node scripts/validate-icons.mjs",
+    "capture": "node scripts/capture-work.mjs"
   },
   "dependencies": {
     "clsx": "2.1.1",

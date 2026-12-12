@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { CmsProject as Project, CmsImage as ProjectImage } from "@/admin/types";
 import { useFinePointer, usePrefersReducedMotion } from "@/lib/hooks";
 import { imageUrl, srcSet } from "@/lib/media";
@@ -51,6 +51,8 @@ export function ProjectVisual({
   const fine = useFinePointer();
   const reduce = usePrefersReducedMotion();
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [image.src]);
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const travel = reduce ? 0 : parallax * 100;
@@ -103,10 +105,11 @@ export function ProjectVisual({
           fetchPriority={eager ? "high" : "auto"}
           className="h-full w-full object-cover"
           style={{ x: dx, y: dy, objectPosition }}
+          onError={() => setFailed(true)}
           initial={false}
           animate={{
             scale: !inView ? 1.12 : hovered ? 1.04 : 1.01,
-            opacity: inView ? 1 : 0,
+            opacity: failed ? 0 : inView ? 1 : 0,
             filter: inView ? "blur(0px)" : "blur(14px)",
           }}
           transition={{
@@ -116,6 +119,20 @@ export function ProjectVisual({
           }}
         />
       </motion.div>
+
+      {/* Fallback claro quando a imagem não carrega — nunca um screenshot
+          falso: painel simples com o domínio do projeto e aviso explícito. */}
+      {failed && (
+        <div
+          aria-hidden
+          className="absolute inset-0 z-[15] flex flex-col items-center justify-center gap-2 bg-[#e6e6e2] px-6 text-center"
+        >
+          <span className="eyebrow text-muted">{domain}</span>
+          <span className="text-[13px] leading-snug text-fg/60">
+            Pré-visualização indisponível
+          </span>
+        </div>
+      )}
 
       {/* Diagonal light sweep on hover */}
       {!reduce && (

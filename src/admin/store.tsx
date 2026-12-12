@@ -164,6 +164,28 @@ function migrateProjects(c: Content): Content {
     }
   }
 
+  /* scrub de URLs do thum.io — o serviço externo de captura saiu do
+     fluxo: qualquer capa/galeria guardada ainda apontando para ele é
+     reposta pelas imagens atuais do projeto (a galeria troca em bloco;
+     conjuntos mistos antigo/novo não se mantêm). Idempotente: sem URLs
+     antigas é no-op. */
+  const isThum = (s?: string) => !!s && s.includes("image.thum.io");
+  if (out.projects.some((p) => isThum(p.cover?.src) || p.gallery?.some((g) => isThum(g.src)))) {
+    out = {
+      ...out,
+      projects: out.projects.map((p) => {
+        if (!isThum(p.cover?.src) && !p.gallery?.some((g) => isThum(g.src))) return p;
+        const fresh = defaultContent.projects.find((q) => q.slug === p.slug);
+        if (!fresh) return p;
+        return {
+          ...p,
+          ...(isThum(p.cover?.src) ? { cover: fresh.cover } : {}),
+          ...(p.gallery?.some((g) => isThum(g.src)) ? { gallery: fresh.gallery } : {}),
+        };
+      }),
+    };
+  }
+
   return out;
 }
 

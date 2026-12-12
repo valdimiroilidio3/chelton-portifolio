@@ -158,6 +158,21 @@ export function CaseStudy() {
 
   const [g0, g1, g2] = project.gallery;
 
+  const paletteList = (
+    <ul className="mt-6 flex gap-4" aria-label="Paleta">
+      {project.palette.map((c) => (
+        <li key={c.hex} className="flex items-center gap-2">
+          <span
+            className="h-4 w-4 rounded-full ring-1 ring-inset ring-black/10"
+            style={{ background: c.hex }}
+            aria-hidden
+          />
+          <span className="eyebrow text-muted">{c.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <>
       <main id="main">
@@ -303,45 +318,43 @@ export function CaseStudy() {
           <Block index="04" label={site.ui.studyLabels.design}>
             <Points items={project.study.design} />
           </Block>
+          {/* Galeria adaptativa: cada slot só renderiza quando existe
+              imagem — sem repetir a capa nem capturas inventadas. */}
           <div className="gutter pb-16 md:pb-28">
-            <div className="mx-auto grid max-w-[1400px] gap-6 md:grid-cols-12 md:gap-8">
-              <div className="md:col-span-8">
-                <motion.div style={{ skewY }} className="will-change-transform">
-<ProjectVisual
-                  project={project}
-                  image={g0}
-                  ratio={isMobile ? "4 / 3" : "4 / 3"}
-                  sizes="(min-width: 1500px) 930px, 62vw"
-                  chip={false}
-                  parallax={0.05}
-                />
-</motion.div>
-              </div>
-              <div className="md:col-span-4 md:mt-24">
-                <motion.div style={{ skewY }} className="will-change-transform">
-<ProjectVisual
-                  project={project}
-                  image={g1}
-                  ratio={isMobile ? "4 / 3" : "4 / 5"}
-                  sizes="(min-width: 1500px) 440px, 30vw"
-                  chip={false}
-                  parallax={0.08}
-                />
-</motion.div>
-                <ul className="mt-6 flex gap-4" aria-label="Paleta">
-                  {project.palette.map((c) => (
-                    <li key={c.hex} className="flex items-center gap-2">
-                      <span
-                        className="h-4 w-4 rounded-full ring-1 ring-inset ring-black/10"
-                        style={{ background: c.hex }}
-                        aria-hidden
+            {(g0 || g1) && (
+              <div className="mx-auto grid max-w-[1400px] gap-6 md:grid-cols-12 md:gap-8">
+                {g0 && (
+                  <div className="md:col-span-8">
+                    <motion.div style={{ skewY }} className="will-change-transform">
+                      <ProjectVisual
+                        project={project}
+                        image={g0}
+                        ratio={isMobile ? "4 / 3" : "4 / 3"}
+                        sizes="(min-width: 1500px) 930px, 62vw"
+                        chip={false}
+                        parallax={0.05}
                       />
-                      <span className="eyebrow text-muted">{c.name}</span>
-                    </li>
-                  ))}
-                </ul>
+                    </motion.div>
+                  </div>
+                )}
+                {g1 && (
+                  <div className="md:col-span-4 md:mt-24">
+                    <motion.div style={{ skewY }} className="will-change-transform">
+                      <ProjectVisual
+                        project={project}
+                        image={g1}
+                        ratio={isMobile ? "4 / 3" : "4 / 5"}
+                        sizes="(min-width: 1500px) 440px, 30vw"
+                        chip={false}
+                        parallax={0.08}
+                      />
+                    </motion.div>
+                    {paletteList}
+                  </div>
+                )}
               </div>
-            </div>
+            )}
+            {!g1 && <div className="mx-auto max-w-[1400px]">{paletteList}</div>}
           </div>
 
           <Block index="05" label={site.ui.studyLabels.interaction}>
@@ -352,20 +365,22 @@ export function CaseStudy() {
           <Block index="06" label={site.ui.studyLabels.result} className="pb-10 md:pb-16">
             <Paragraphs items={project.study.result} />
           </Block>
-          <div className="gutter pb-16 md:pb-28">
-            <div className="mx-auto max-w-[1400px]">
-              <motion.div style={{ skewY }} className="will-change-transform">
-<ProjectVisual
-                project={project}
-                image={g2}
-                ratio={isMobile ? "4 / 5" : "21 / 9"}
-                sizes="(min-width: 1500px) 1400px, 92vw"
-                chip={false}
-                parallax={0.06}
-              />
-</motion.div>
+          {g2 && (
+            <div className="gutter pb-16 md:pb-28">
+              <div className="mx-auto max-w-[1400px]">
+                <motion.div style={{ skewY }} className="will-change-transform">
+                  <ProjectVisual
+                    project={project}
+                    image={g2}
+                    ratio={isMobile ? "4 / 5" : "21 / 9"}
+                    sizes="(min-width: 1500px) 1400px, 92vw"
+                    chip={false}
+                    parallax={0.06}
+                  />
+                </motion.div>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Live project */}
           <section aria-label={site.ui.liveProject} className="gutter border-t hairline py-16 md:py-28">
