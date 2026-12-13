@@ -139,6 +139,25 @@ function NextProject({ project }: { project: Project }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Enquadramento adaptativo da galeria                                  */
+/* ------------------------------------------------------------------ */
+/**
+ * O frame acompanha o aspeto real da imagem (w/h declarados no registo)
+ * dentro da envelope desenhada de cada slot: recorte zero nas vistas
+ * 16:10 atuais em qualquer ecrã, recorte limitado e centrado noutros
+ * aspetos (capturas Playwright futuras, uploads do autor). Sem dimensões
+ * conhecidas, cai no ratio desenhado do slot.
+ */
+const frame = (
+  image: { w?: number; h?: number } | undefined,
+  [min, max]: [number, number],
+  fallback: string,
+) => {
+  if (!image?.w || !image.h) return fallback;
+  return String(Math.min(Math.max(image.w / image.h, min), max));
+};
+
+/* ------------------------------------------------------------------ */
 /* Page                                                                 */
 /* ------------------------------------------------------------------ */
 export function CaseStudy() {
@@ -319,7 +338,9 @@ export function CaseStudy() {
             <Points items={project.study.design} />
           </Block>
           {/* Galeria adaptativa: cada slot só renderiza quando existe
-              imagem — sem repetir a capa nem capturas inventadas. */}
+              imagem — e o frame acompanha o aspeto real de cada uma
+              (recorte zero nas vistas 16:10), sem repetir a capa nem
+              capturas inventadas. */}
           <div className="gutter pb-16 md:pb-28">
             {(g0 || g1) && (
               <div className="mx-auto grid max-w-[1400px] gap-6 md:grid-cols-12 md:gap-8">
@@ -329,7 +350,11 @@ export function CaseStudy() {
                       <ProjectVisual
                         project={project}
                         image={g0}
-                        ratio={isMobile ? "4 / 3" : "4 / 3"}
+                        ratio={frame(
+                          g0,
+                          isMobile ? [4 / 5, 16 / 10] : [1, 21 / 9],
+                          "4 / 3",
+                        )}
                         sizes="(min-width: 1500px) 930px, 62vw"
                         chip={false}
                         parallax={0.05}
@@ -343,7 +368,11 @@ export function CaseStudy() {
                       <ProjectVisual
                         project={project}
                         image={g1}
-                        ratio={isMobile ? "4 / 3" : "4 / 5"}
+                        ratio={frame(
+                          g1,
+                          isMobile ? [4 / 5, 16 / 10] : [1, 16 / 10],
+                          isMobile ? "4 / 3" : "1 / 1",
+                        )}
                         sizes="(min-width: 1500px) 440px, 30vw"
                         chip={false}
                         parallax={0.08}
@@ -372,7 +401,11 @@ export function CaseStudy() {
                   <ProjectVisual
                     project={project}
                     image={g2}
-                    ratio={isMobile ? "4 / 5" : "21 / 9"}
+                    ratio={frame(
+                      g2,
+                      isMobile ? [4 / 5, 16 / 10] : [16 / 10, 21 / 9],
+                      isMobile ? "4 / 5" : "16 / 10",
+                    )}
                     sizes="(min-width: 1500px) 1400px, 92vw"
                     chip={false}
                     parallax={0.06}
